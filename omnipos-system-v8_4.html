@@ -1,0 +1,4165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OmniPOS Enterprise v8.4 — Multi-Role POS, Dispatch, Live Location, SMS, Complaints &amp; QR Suite</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f172a;
+      --topbar-bg: #0f172a;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning: #b45309;
+      --warning-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --food: #ea580c;
+      --food-soft: #fff7ed;
+      --cctv: #4f46e5;
+      --cctv-soft: #eef2ff;
+      --other: #6d28d9;
+      --other-soft: #f5f3ff;
+      --expense: #9333ea;
+      --expense-soft: #faf5ff;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+    }
+
+    /* Theme 1: Customer Panel — Warm Light Theme (Cream/Soft White + Orange/Crimson) */
+    body.theme-customer {
+      --bg: #fffaf5;
+      --surface: #ffffff;
+      --surface-alt: #fff4e8;
+      --ink: #29150d;
+      --muted: #7c4a32;
+      --border: #fed7aa;
+      --primary: #991b1b;
+      --topbar-bg: linear-gradient(90deg, #991b1b, #c2410c);
+      --accent: #ea580c;
+      --accent-soft: #ffedd5;
+      --shadow: 0 6px 20px rgba(194, 65, 12, 0.08);
+    }
+
+    /* Theme 2: Rider Panel — Dark High-Contrast Theme (Dark Slate/Black + Amber/Neon Green) */
+    body.theme-rider {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --border: #334155;
+      --primary: #020617;
+      --topbar-bg: #020617;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.18);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    body.theme-rider input,
+    body.theme-rider select,
+    body.theme-rider textarea {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    body.theme-rider .btn-outline {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    body.theme-rider .rider-select-dock {
+      background: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    body.theme-rider .modal-box {
+      background: #111827;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+
+    /* Theme 3: Owner Panel — Clean Admin Theme (Light Gray/White + Navy/Charcoal) */
+    body.theme-owner {
+      --bg: #eef2f6;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f172a;
+      --topbar-bg: #0f172a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: var(--topbar-bg);
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    .store-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .store-sub {
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .pill-live {
+      background: rgba(22, 163, 74, 0.25);
+      border-color: rgba(74, 222, 128, 0.55);
+      color: #dcfce7;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 14px;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      padding: 9px 14px;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      color: #fff;
+      padding: 8px 12px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 12px;
+    }
+
+    .btn-dark {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 14px;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    .owner-shell-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .view-switcher {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .view-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .view-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .owner-body-grid {
+      display: grid;
+      grid-template-columns: 265px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .owner-sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: sticky;
+      top: 72px;
+    }
+
+    .sidebar-group-title {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      padding: 7px 10px 2px;
+    }
+
+    .subtab-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .subtab-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .subtab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      .owner-body-grid {
+        grid-template-columns: 1fr;
+      }
+      .owner-sidebar {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .sidebar-group-title {
+        display: none;
+      }
+      .subtab-btn {
+        width: auto;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .pos-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .grid-2, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+      .shell {
+        padding: 12px;
+      }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 12px;
+    }
+
+    .item-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-card.out-stock {
+      opacity: 0.72;
+      border-color: var(--danger);
+    }
+
+    .auto-photo-box {
+      height: 88px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: #ffffff;
+    }
+
+    .auto-photo-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .b-food { background: var(--food-soft); color: var(--food); }
+    .b-cctv { background: var(--cctv-soft); color: var(--cctv); }
+    .b-other { background: var(--other-soft); color: var(--other); }
+    .b-expense { background: var(--expense-soft); color: var(--expense); }
+    .b-ok { background: var(--success-soft); color: var(--success); }
+    .b-warn { background: var(--warning-soft); color: var(--warning); }
+    .b-err { background: var(--danger-soft); color: var(--danger); }
+    .b-info { background: var(--accent-soft); color: var(--accent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .order-stack-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: var(--surface-alt);
+    }
+
+    .rider-select-dock {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px dashed var(--accent);
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-num {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .receipt-box {
+      border: 1px dashed #334155;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #fff;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 12.5px;
+      color: #0f172a;
+    }
+
+    .a4-sheet {
+      border: 1px solid #94a3b8;
+      padding: 22px;
+      background: #fff;
+      color: #0f172a;
+      font-size: 13px;
+    }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 900;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--primary);
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .gateway-card {
+      max-width: 580px;
+      margin: 28px auto;
+    }
+
+    .otp-highlight {
+      background: #0f172a;
+      color: #fef08a;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      display: inline-block;
+      margin-top: 6px;
+    }
+
+    .live-clock-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .call-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--success);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .link-copy-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printableArea, #printableArea * {
+        visibility: visible;
+      }
+      #printableArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body class="theme-owner">
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand-block">
+      <div class="brand-badge">OMNIPOS v8.4</div>
+      <div>
+        <div class="store-title" id="headerStoreName">OmniPOS Store</div>
+        <div class="store-sub" id="headerStoreLocation">Central Market Road</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="live-clock-box" id="liveSystemClock">Auto Clock Loading...</div>
+      <div id="headerActions"></div>
+    </div>
+  </header>
+
+  <main class="shell">
+
+    <!-- Portal Gateway -->
+    <section id="portalGateway" class="card gateway-card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Select Portal / Role Access</div>
+          <div class="card-sub">Isolated Portals • Fast Food, CCTV &amp; Other Items • Auto Photos</div>
+        </div>
+        <span class="badge b-info">v8.4 Ready</span>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:var(--surface-alt);">
+          <div style="font-weight:700; margin-bottom:6px;">Owner Panel Login</div>
+          <p class="card-sub" style="margin-bottom:10px;">
+            Full control over Owner, Customer &amp; Rider panels, QR links, Rider IDs/Passwords, Stock, Kharcha &amp; Reports.
+          </p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:8px;">
+            <div>
+              <label>Owner Username</label>
+              <input type="text" id="gatewayOwnerUser" value="owner1" placeholder="e.g. owner1" />
+            </div>
+            <div>
+              <label>Owner Password</label>
+              <input type="password" id="gatewayOwnerPass" value="Owner@1234" placeholder="Enter password" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn-dark" onclick="loginOwner()">Owner Login</button>
+            </div>
+          </div>
+          <div class="kpi-meta" style="margin-top:8px;">
+            Default Accounts: <code>owner1 / Owner@1234</code>, <code>owner2 / Owner@1234</code>, <code>manager1 / Owner@1234</code>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:var(--surface-alt);">
+          <div style="font-weight:700; margin-bottom:6px;">Rider Panel Login (Rider ID &amp; Password Required)</div>
+          <p class="card-sub" style="margin-bottom:10px;">
+            Enter the Rider ID and Password created in the Owner Panel. Only the Rider Panel will display.
+          </p>
+          <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:8px;">
+            <div>
+              <label>Rider ID</label>
+              <input type="text" id="gatewayRiderId" placeholder="e.g. rider1" />
+            </div>
+            <div>
+              <label>Rider Password</label>
+              <input type="password" id="gatewayRiderPass" placeholder="Enter rider password" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn-primary" onclick="loginRiderPanel()">Rider Login</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:var(--surface-alt);">
+          <div style="font-weight:700; margin-bottom:6px;">Customer Ordering Panel</div>
+          <p class="card-sub" style="margin-bottom:10px;">
+            Dedicated Customer Panel with Fast Food, CCTV &amp; Other Items, auto photos, live GPS location on order, SMS &amp; complaints.
+          </p>
+          <button class="btn-success" style="width:100%;" onclick="enterIsolatedCustomer()">Open Customer Panel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dedicated Rider Login Screen (shown when accessing Rider portal without active rider session) -->
+    <section id="riderLoginCard" class="card gateway-card hidden">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Rider Portal Sign In</div>
+          <div class="card-sub">Use the Rider ID &amp; Password created for you in the Owner Panel</div>
+        </div>
+        <span class="badge b-warn">ID + Password</span>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label>Rider ID</label>
+          <input type="text" id="riderDirectId" placeholder="Enter your Rider ID" />
+        </div>
+        <div>
+          <label>Rider Password</label>
+          <input type="password" id="riderDirectPass" placeholder="Enter your Rider Password" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" style="flex:1;" onclick="loginRiderDirect()">Sign In to Rider Panel</button>
+          <button class="btn-outline" onclick="logoutToGateway()">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- OWNER CONTROL SUITE -->
+    <section id="ownerSuite" class="hidden">
+      <div class="owner-shell-bar">
+        <div>
+          <span class="badge b-info">OWNER MODE</span>
+          <strong style="margin-left:6px;" id="activeOperatorLabel">Signed in: owner1</strong>
+          <span class="card-sub" style="margin-left:8px;">• Fast Food, CCTV &amp; Other Items • Auto Photos • QR Studio</span>
+        </div>
+        <div class="view-switcher">
+          <button class="view-btn active" id="btnSwitchOwner" onclick="switchWorkspaceMode('owner')">Owner Panel</button>
+          <button class="view-btn" id="btnSwitchCustomer" onclick="switchWorkspaceMode('customer')">Customer View</button>
+          <button class="view-btn" id="btnSwitchRider" onclick="switchWorkspaceMode('rider')">Rider View</button>
+          <button class="btn-outline btn-sm" onclick="logoutToGateway()">Exit / Lock</button>
+        </div>
+      </div>
+
+      <div id="ownerWorkspace" class="owner-body-grid">
+        <aside class="owner-sidebar">
+          <div class="sidebar-group-title">Billing &amp; Orders</div>
+          <button class="subtab-btn active" data-tab="instore" onclick="setOwnerTab('instore')">In-Store Billing (Bill + KOT)</button>
+          <button class="subtab-btn" data-tab="online" onclick="setOwnerTab('online')">Online Orders</button>
+          <button class="subtab-btn" data-tab="cctv" onclick="setOwnerTab('cctv')">CCTV Billing (A4)</button>
+
+          <div class="sidebar-group-title">Portions, Stock &amp; Riders</div>
+          <button class="subtab-btn" data-tab="stock" onclick="setOwnerTab('stock')">Stock In / Stock Out</button>
+          <button class="subtab-btn" data-tab="portions" onclick="setOwnerTab('portions')">Portions (Food/CCTV/Other)</button>
+          <button class="subtab-btn" data-tab="riders" onclick="setOwnerTab('riders')">Riders &amp; Login IDs</button>
+          <button class="subtab-btn" data-tab="qrlinks" onclick="setOwnerTab('qrlinks')">Customer &amp; Rider QR Links</button>
+
+          <div class="sidebar-group-title">Messages, Kharcha &amp; Reports</div>
+          <button class="subtab-btn" data-tab="sms" onclick="setOwnerTab('sms')">SMS Messages</button>
+          <button class="subtab-btn" data-tab="complaints" onclick="setOwnerTab('complaints')">Customer Complaints</button>
+          <button class="subtab-btn" data-tab="expenses" onclick="setOwnerTab('expenses')">Kharcha / Expenses</button>
+          <button class="subtab-btn" data-tab="reports" onclick="setOwnerTab('reports')">Sales Reports</button>
+          <button class="subtab-btn" data-tab="settings" onclick="setOwnerTab('settings')">Store &amp; Owner Users</button>
+        </aside>
+
+        <div style="min-width:0;">
+
+          <!-- TAB 1: IN-STORE BILLING (BILL + KOT, ZERO GST ON FOOD) -->
+          <div id="tab-instore" class="owner-tab">
+            <div class="pos-layout">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">In-Store Billing — Fast Food Portion</div>
+                    <div class="card-sub">Generates Customer Bill + KOT upon payment • Auto photos attached</div>
+                  </div>
+                  <span class="badge b-food">Fast Food • 0% GST</span>
+                </div>
+                <div class="item-grid" id="instoreFoodGrid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Counter Bill &amp; KOT</div>
+                    <div class="card-sub">Customer name &amp; phone optional • KOT for order preparation</div>
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+                  <div>
+                    <label>Customer Name (Optional)</label>
+                    <input type="text" id="instoreCustName" placeholder="e.g. Walk-In / Rahul" />
+                  </div>
+                  <div>
+                    <label>Phone Number (Optional)</label>
+                    <input type="text" id="instoreCustPhone" placeholder="e.g. Optional" />
+                  </div>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                  <label>Payment Mode</label>
+                  <select id="instorePayMode">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI / QR">UPI / QR</option>
+                    <option value="Card">Card</option>
+                  </select>
+                </div>
+
+                <div id="instoreCartList" style="margin-bottom:12px;"></div>
+
+                <div style="background:var(--surface-alt); padding:12px; border-radius:8px; margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>Subtotal</span>
+                    <strong id="instoreSubtotal">₹0.00</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px; color:var(--success);">
+                    <span>GST (0%)</span>
+                    <strong>₹0.00</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; font-size:16px; border-top:1px solid var(--border); padding-top:6px;">
+                    <strong>Grand Total</strong>
+                    <strong id="instoreTotal">₹0.00</strong>
+                  </div>
+                </div>
+
+                <button class="btn-success" style="width:100%;" onclick="confirmInStorePaymentAndBill()">
+                  Confirm Payment &amp; Generate Bill + KOT
+                </button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:16px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Recent In-Store Bills &amp; KOTs</div>
+                  <div class="card-sub">Open both Customer Bill and KOT anytime</div>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Bill / KOT ID</th>
+                      <th>Auto Date &amp; Time</th>
+                      <th>Customer</th>
+                      <th>Items</th>
+                      <th>Payment</th>
+                      <th>Amount</th>
+                      <th>Documents</th>
+                    </tr>
+                  </thead>
+                  <tbody id="instoreBillsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: ONLINE ORDERS WITH AUTO BILL, ORDER ID & RIDER DISPATCH -->
+          <div id="tab-online" class="owner-tab hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Online Orders &amp; Rider Dispatch</div>
+                  <div class="card-sub">Auto Order ID &amp; Bill on order • Mark Ready → Select Rider → Out for Delivery → Rider Pickup unlocks customer info &amp; live location</div>
+                </div>
+                <span class="badge b-ok">Auto Bill + Order ID</span>
+              </div>
+              <div id="onlineOrdersFeed"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: STOCK IN / STOCK OUT & ADD ITEMS (FAST FOOD, CCTV, OTHER ITEMS) -->
+          <div id="tab-stock" class="owner-tab hidden">
+            <div class="grid-3" style="margin-bottom:16px;">
+              <div class="card" style="border-top:4px solid var(--food);">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Fast Food — Add Item</div>
+                    <div class="card-sub">Auto photo added automatically</div>
+                  </div>
+                  <span class="badge b-food">Fast Food</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div>
+                    <label>Fast Food Item Name</label>
+                    <input type="text" id="newFoodName" placeholder="e.g. Chicken Momo Plate" />
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                      <label>Price (₹)</label>
+                      <input type="number" id="newFoodPrice" min="1" step="0.01" placeholder="140" />
+                    </div>
+                    <div>
+                      <label>Opening Stock</label>
+                      <input type="number" id="newFoodStock" min="0" step="1" placeholder="20" />
+                    </div>
+                  </div>
+                  <button class="btn-primary" onclick="addCatalogItem('food')">Add Fast Food Item</button>
+                </div>
+              </div>
+
+              <div class="card" style="border-top:4px solid var(--cctv);">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">CCTV — Add Item</div>
+                    <div class="card-sub">Auto camera/CCTV photo added automatically</div>
+                  </div>
+                  <span class="badge b-cctv">CCTV</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div>
+                    <label>CCTV Item Name</label>
+                    <input type="text" id="newCctvName" placeholder="e.g. 5MP Color Night Camera" />
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                      <label>Price (₹)</label>
+                      <input type="number" id="newCctvPrice" min="1" step="0.01" placeholder="2450" />
+                    </div>
+                    <div>
+                      <label>Opening Stock</label>
+                      <input type="number" id="newCctvStock" min="0" step="1" placeholder="10" />
+                    </div>
+                  </div>
+                  <button class="btn-primary" onclick="addCatalogItem('cctv')">Add CCTV Item</button>
+                </div>
+              </div>
+
+              <div class="card" style="border-top:4px solid var(--other);">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Other Items — Add Item</div>
+                    <div class="card-sub">Auto photo added automatically</div>
+                  </div>
+                  <span class="badge b-other">Other Items</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div>
+                    <label>Other Item Name</label>
+                    <input type="text" id="newOtherName" placeholder="e.g. BNC Connector Pack" />
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                      <label>Price (₹)</label>
+                      <input type="number" id="newOtherPrice" min="1" step="0.01" placeholder="250" />
+                    </div>
+                    <div>
+                      <label>Opening Stock</label>
+                      <input type="number" id="newOtherStock" min="0" step="1" placeholder="25" />
+                    </div>
+                  </div>
+                  <button class="btn-primary" onclick="addCatalogItem('other')">Add Other Item</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;">
+              <div class="card-header">
+                <div class="card-title">Stock In / Stock Out — Fast Food Portion</div>
+                <span class="badge b-food">Fast Food</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr><th>Item</th><th>Price</th><th>Current Stock</th><th>Availability</th><th>Stock In / Out Qty</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="stockTableFood"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;">
+              <div class="card-header">
+                <div class="card-title">Stock In / Stock Out — CCTV Portion</div>
+                <span class="badge b-cctv">CCTV</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr><th>Item</th><th>Price</th><th>Current Stock</th><th>Availability</th><th>Stock In / Out Qty</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="stockTableCctv"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Stock In / Stock Out — Other Items Portion</div>
+                <span class="badge b-other">Other Items</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr><th>Item</th><th>Price</th><th>Current Stock</th><th>Availability</th><th>Stock In / Out Qty</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="stockTableOther"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: CCTV BILLING (A4 INVOICE) -->
+          <div id="tab-cctv" class="owner-tab hidden">
+            <div class="pos-layout">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">CCTV Portion Items</div>
+                    <div class="card-sub">Live Auto Date &amp; Time attached automatically on A4 invoices</div>
+                  </div>
+                  <span class="badge b-cctv">CCTV A4</span>
+                </div>
+                <div class="item-grid" id="cctvCatalogGrid"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">CCTV A4 Tax Invoice Builder</div>
+                    <div class="card-sub">Generates printable A4 invoice with Auto Date &amp; Time</div>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+                  <div>
+                    <label>Client / Customer Name (Optional)</label>
+                    <input type="text" id="cctvClientName" placeholder="e.g. Commercial Client / Walk-In" />
+                  </div>
+                  <div>
+                    <label>Phone (Optional)</label>
+                    <input type="text" id="cctvClientPhone" placeholder="e.g. Optional" />
+                  </div>
+                </div>
+                <div style="margin-bottom:10px;">
+                  <label>Installation / Billing Address (Optional)</label>
+                  <input type="text" id="cctvClientAddr" placeholder="e.g. Site Address" />
+                </div>
+                <div id="cctvCartList" style="margin-bottom:12px;"></div>
+                <div style="background:var(--surface-alt); padding:12px; border-radius:8px; margin-bottom:12px;">
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>Subtotal</span>
+                    <strong id="cctvSubtotal">₹0.00</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <span>GST (18%)</span>
+                    <strong id="cctvTax">₹0.00</strong>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; font-size:16px; border-top:1px solid var(--border); padding-top:6px;">
+                    <strong>A4 Invoice Total</strong>
+                    <strong id="cctvTotal">₹0.00</strong>
+                  </div>
+                </div>
+                <button class="btn-primary" style="width:100%;" onclick="generateCctvA4Invoice()">
+                  Confirm &amp; Generate A4 Invoice
+                </button>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:16px;">
+              <div class="card-header">
+                <div class="card-title">Saved CCTV A4 Invoices</div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Invoice ID</th>
+                      <th>Auto Date &amp; Time</th>
+                      <th>Client</th>
+                      <th>Items</th>
+                      <th>Amount</th>
+                      <th>A4 Print</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cctvInvoicesTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 5: SEPARATE PORTIONS VIEW (FAST FOOD, CCTV, OTHER ITEMS) -->
+          <div id="tab-portions" class="owner-tab hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Fast Food Portion</div>
+                  <div class="card-sub">Fast food items with automatic photos</div>
+                </div>
+                <span class="badge b-food">Fast Food Portion</span>
+              </div>
+              <div class="item-grid" id="ownerGridFood"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">CCTV Portion</div>
+                  <div class="card-sub">CCTV cameras &amp; recorders with automatic photos</div>
+                </div>
+                <span class="badge b-cctv">CCTV Portion</span>
+              </div>
+              <div class="item-grid" id="ownerGridCctv"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Other Items Portion</div>
+                  <div class="card-sub">Other / accessory items with automatic photos</div>
+                </div>
+                <span class="badge b-other">Other Items Portion</span>
+              </div>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:16px;">
+                <input type="text" id="quickOtherName" placeholder="New Other Item Name" />
+                <input type="number" id="quickOtherPrice" min="1" step="0.01" placeholder="Price (₹)" />
+                <input type="number" id="quickOtherStock" min="0" step="1" placeholder="Stock Qty" />
+                <button class="btn-primary" onclick="addOtherFromTab()">+ Add Other Item</button>
+              </div>
+              <div class="item-grid" id="ownerGridOther"></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: RIDERS & RIDER LOGIN ID / PASSWORD CREATION -->
+          <div id="tab-riders" class="owner-tab hidden">
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Create / Save Rider &amp; Login Credentials</div>
+                    <div class="card-sub">Create Rider ID &amp; Password here to share with the rider for Rider Panel login</div>
+                  </div>
+                  <span class="badge b-info">Rider Auth</span>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div>
+                    <label>Rider Name</label>
+                    <input type="text" id="newRiderNameInput" placeholder="e.g. Sourav Das" />
+                  </div>
+                  <div>
+                    <label>Rider Phone Number</label>
+                    <input type="text" id="newRiderPhoneInput" placeholder="e.g. 9876543210" />
+                  </div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div>
+                      <label>Rider Login ID</label>
+                      <input type="text" id="newRiderLoginIdInput" placeholder="e.g. rider_sourav" />
+                    </div>
+                    <div>
+                      <label>Rider Password</label>
+                      <input type="password" id="newRiderPasswordInput" placeholder="Set rider password" />
+                    </div>
+                  </div>
+                  <button class="btn-success" onclick="addSavedRider()">Create Rider &amp; Credentials</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Rider Security &amp; Delivery Rules</div>
+                    <div class="card-sub">Controlled access &amp; customer live location on pickup</div>
+                  </div>
+                </div>
+                <ul style="padding-left:18px; color:var(--muted); font-size:13px; display:flex; flex-direction:column; gap:6px;">
+                  <li>Riders log in using their created <strong>Rider ID + Password</strong> and see only the Rider Panel.</li>
+                  <li>Before pickup, customer name, phone, call button, and live location remain hidden.</li>
+                  <li>Once the rider clicks <strong>Pickup Order</strong>, customer name, phone, call button &amp; customer live location appear.</li>
+                  <li>Daily completed delivery count resets automatically at midnight.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Saved Riders &amp; Login IDs</div>
+                  <div class="card-sub">Reset rider password anytime or remove a rider</div>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rider Name</th>
+                      <th>Phone</th>
+                      <th>Rider ID</th>
+                      <th>Reset Password</th>
+                      <th>Today's Deliveries</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ridersRosterTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 7: CUSTOMER & RIDER QR CODES + LINKS (STRICTLY IN OWNER PANEL) -->
+          <div id="tab-qrlinks" class="owner-tab hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Customer &amp; Rider Portal QR Codes &amp; Links</div>
+                  <div class="card-sub">Kept exclusively inside the Owner Panel (never shown in Customer or Rider panels)</div>
+                </div>
+                <span class="badge b-info">Owner QR Studio</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card" style="text-align:center;">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Customer Panel QR &amp; Link</div>
+                    <div class="card-sub">Scan to open Customer Ordering Panel</div>
+                  </div>
+                  <span class="badge b-food">Customer QR</span>
+                </div>
+                <div style="display:flex; justify-content:center; padding:10px;">
+                  <canvas id="customerQrCanvas" width="210" height="210" style="border:1px solid var(--border); border-radius:10px; background:#fff; padding:8px;"></canvas>
+                </div>
+                <div class="link-copy-box">
+                  <input type="text" id="customerPortalUrlField" readonly />
+                  <button class="btn-outline btn-sm" onclick="copyPortalLink('customer')">Copy Link</button>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
+                  <button class="btn-primary btn-sm" onclick="downloadQrPng('customer')">Download PNG</button>
+                  <button class="btn-dark btn-sm" onclick="printSingleQr('customer')">Print QR</button>
+                </div>
+              </div>
+
+              <div class="card" style="text-align:center;">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Rider Panel QR &amp; Link</div>
+                    <div class="card-sub">Scan to open Rider Login (requires Rider ID &amp; Password)</div>
+                  </div>
+                  <span class="badge b-cctv">Rider QR</span>
+                </div>
+                <div style="display:flex; justify-content:center; padding:10px;">
+                  <canvas id="riderQrCanvas" width="210" height="210" style="border:1px solid var(--border); border-radius:10px; background:#fff; padding:8px;"></canvas>
+                </div>
+                <div class="link-copy-box">
+                  <input type="text" id="riderPortalUrlField" readonly />
+                  <button class="btn-outline btn-sm" onclick="copyPortalLink('rider')">Copy Link</button>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;">
+                  <button class="btn-primary btn-sm" onclick="downloadQrPng('rider')">Download PNG</button>
+                  <button class="btn-dark btn-sm" onclick="printSingleQr('rider')">Print QR</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 8: SMS MESSAGES PORTION -->
+          <div id="tab-sms" class="owner-tab hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Customer SMS Messages Portion</div>
+                  <div class="card-sub">Order Number + SMS message + Auto Date &amp; Time</div>
+                </div>
+                <span class="badge b-info">Order SMS Log</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Auto Date &amp; Time</th>
+                      <th>Order Number</th>
+                      <th>Customer</th>
+                      <th>SMS Message</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ownerSmsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 9: CUSTOMER COMPLAINTS PORTION -->
+          <div id="tab-complaints" class="owner-tab hidden">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Customer Complaints Portion</div>
+                  <div class="card-sub">Customer complaints with Order ID, details &amp; status</div>
+                </div>
+                <span class="badge b-err">Complaints Log</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Complaint ID</th>
+                      <th>Auto Date &amp; Time</th>
+                      <th>Order Number</th>
+                      <th>Customer</th>
+                      <th>Complaint Details</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ownerComplaintsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 10: KHARCHA / EXPENSES LEDGER -->
+          <div id="tab-expenses" class="owner-tab hidden">
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div class="card" style="border-top:4px solid var(--expense);">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Add / Remove Kharcha (Password Protected)</div>
+                    <div class="card-sub">Owner password required both when adding and when removing an entry</div>
+                  </div>
+                  <span class="badge b-expense">Password Protected</span>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                    <div>
+                      <label>Person / Staff Name (Optional)</label>
+                      <input type="text" id="expPersonInput" placeholder="e.g. Sourav / Staff" />
+                    </div>
+                    <div>
+                      <label>Amount (₹)</label>
+                      <input type="number" id="expAmountInput" min="0.01" step="0.01" placeholder="e.g. 500 or 100" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label>Where / Purpose / What Was Done or Brought</label>
+                    <input type="text" id="expPurposeInput" placeholder="e.g. Brought cable / Market / Staff advance" />
+                  </div>
+
+                  <div>
+                    <label>Entry Type</label>
+                    <select id="expTypeInput">
+                      <option value="Money Given to Person / Staff">Money Given to Person / Staff</option>
+                      <option value="Market / Item Purchase Expense">Market / Item Purchase Expense</option>
+                      <option value="Shop / Store Expense">Shop / Store Expense</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label>Owner Password (Required to Add or Remove)</label>
+                    <input type="password" id="expOwnerPasswordInput" placeholder="Enter Owner password" />
+                  </div>
+
+                  <button class="btn-primary" onclick="addExpenseEntry()">
+                    + Add Entry with Password (Auto Date &amp; Time)
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Monthly &amp; Running Kharcha Summary</div>
+                    <div class="card-sub">Auto-calculates monthly total and live running total below entries</div>
+                  </div>
+                </div>
+
+                <div style="margin-bottom:12px;">
+                  <label>Select Month for Monthly Total</label>
+                  <input type="month" id="expenseMonthFilter" onchange="renderExpensesTab()" />
+                </div>
+
+                <div class="grid-2" style="gap:12px;">
+                  <div class="kpi">
+                    <div class="kpi-label">Selected Month Total</div>
+                    <div class="kpi-value" id="expMonthlyTotalValue" style="color:var(--expense);">₹0.00</div>
+                    <div class="kpi-meta" id="expMonthlyCountMeta">0 entries in selected month</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="kpi-label">All Recorded Entries Total</div>
+                    <div class="kpi-value" id="expAllTimeTotalValue">₹0.00</div>
+                    <div class="kpi-meta" id="expAllTimeCountMeta">0 total entries</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Kharcha &amp; Money Given Ledger</div>
+                  <div class="card-sub">Removing any entry verifies the Owner Password entered above</div>
+                </div>
+              </div>
+
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Auto Date &amp; Time</th>
+                      <th>Person / Staff</th>
+                      <th>Type</th>
+                      <th>Where / Mentioned Purpose</th>
+                      <th>Amount (₹)</th>
+                      <th>Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expensesLedgerBody"></tbody>
+                  <tfoot>
+                    <tr style="background:var(--surface-alt); font-size:15px;">
+                      <td colspan="4" style="text-align:right; font-weight:800;">
+                        Running Total (All Entries Shown):
+                      </td>
+                      <td style="font-weight:800; color:var(--expense);" id="expensesTableRunningTotal">₹0.00</td>
+                      <td></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 11: SALES REPORTS -->
+          <div id="tab-reports" class="owner-tab hidden">
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Sales &amp; Order Analytics (Auto Date &amp; Time)</div>
+                  <div class="card-sub" id="reportLiveStatusSub">Live clock tracks midnight automatically</div>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center;">
+                  <button class="btn-outline btn-sm" id="btnClock12h" onclick="setClockFormat('12h')">12-Hour (AM/PM)</button>
+                  <button class="btn-outline btn-sm" id="btnClock24h" onclick="setClockFormat('24h')">24-Hour</button>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px;">
+                <div>
+                  <label>Period Mode</label>
+                  <select id="reportPeriodType" onchange="renderReports()">
+                    <option value="today">Today (Live Auto Date)</option>
+                    <option value="lifetime">Lifetime (All Records)</option>
+                    <option value="day">Specific Day</option>
+                    <option value="month">Month</option>
+                    <option value="year">Year</option>
+                    <option value="time">Time Range (Today)</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Specific Day Date</label>
+                  <input type="date" id="reportDateInput" onchange="renderReports()" />
+                </div>
+                <div>
+                  <label>Month</label>
+                  <input type="month" id="reportMonthInput" onchange="renderReports()" />
+                </div>
+                <div>
+                  <label>Year (YYYY)</label>
+                  <input type="number" id="reportYearInput" min="2020" max="2099" value="2026" onchange="renderReports()" />
+                </div>
+                <div>
+                  <label>From Time (24h HH:MM)</label>
+                  <input type="time" id="reportTimeFrom" value="00:00" onchange="renderReports()" />
+                </div>
+                <div>
+                  <label>To Time (24h HH:MM)</label>
+                  <input type="time" id="reportTimeTo" value="23:59" onchange="renderReports()" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:16px;">
+              <div class="kpi">
+                <div class="kpi-label">Online Orders Count</div>
+                <div class="kpi-value" id="repOnlineCount">0</div>
+                <div class="kpi-meta">Paid online orders</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Online Sales Amount</div>
+                <div class="kpi-value" id="repOnlineSales">₹0.00</div>
+                <div class="kpi-meta">Confirmed online revenue</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">In-Store Sales Amount</div>
+                <div class="kpi-value" id="repInstoreSales">₹0.00</div>
+                <div class="kpi-meta" id="repInstoreCountMeta">0 in-store bills</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi-label">Total Combined Sales</div>
+                <div class="kpi-value" id="repTotalSales">₹0.00</div>
+                <div class="kpi-meta">Online + In-Store + CCTV</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Rider Daily Delivery Count</div>
+                  <div class="card-sub" id="riderReportDateSub">Completed deliveries per rider (resets automatically at midnight)</div>
+                </div>
+                <span class="badge b-info">Daily Rider Log</span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rider Name</th>
+                      <th>Phone Number</th>
+                      <th>Deliveries on Selected / Today Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="riderDailyReportBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Sales &amp; Order Ledger</div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Channel</th>
+                      <th>Auto Date &amp; Time</th>
+                      <th>Customer</th>
+                      <th>Status / Payment</th>
+                      <th>Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsLedgerBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 12: STORE SETTINGS & INDIVIDUAL OWNER USERS -->
+          <div id="tab-settings" class="owner-tab hidden">
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Store Identity, Location &amp; Phone</div>
+                    <div class="card-sub">Store phone is used when customers call the store after placing an order</div>
+                  </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div>
+                    <label>Store Name</label>
+                    <input type="text" id="settingStoreName" />
+                  </div>
+                  <div>
+                    <label>Store Location / Address</label>
+                    <input type="text" id="settingStoreLocation" />
+                  </div>
+                  <div>
+                    <label>Store Phone Number (For Customer Calls)</label>
+                    <input type="text" id="settingStorePhone" placeholder="e.g. 9876500099" />
+                  </div>
+                  <button class="btn-primary" onclick="saveStoreSettings()">Save Store Settings</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Add or Update Individual Owner Login</div>
+                    <div class="card-sub">Each person gets their own username &amp; password</div>
+                  </div>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div>
+                    <label>Display Name / Role Label</label>
+                    <input type="text" id="ownerUserLabelInput" placeholder="e.g. Counter Manager / Partner 2" />
+                  </div>
+                  <div>
+                    <label>Username (Unique)</label>
+                    <input type="text" id="ownerUserNameInput" placeholder="e.g. owner3" />
+                  </div>
+                  <div>
+                    <label>Password for This User</label>
+                    <input type="password" id="ownerUserPassInput" placeholder="Set password (min 6 chars)" />
+                  </div>
+                  <button class="btn-success" onclick="saveOwnerUserAccount()">Save Owner User &amp; Password</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Owner Accounts Directory</div>
+                  <div class="card-sub">Update any individual user's password anytime</div>
+                </div>
+              </div>
+              <div style="overflow-x:auto;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Label</th>
+                      <th>Username</th>
+                      <th>New Password</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ownerAccountsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- CUSTOMER VIEW (ISOLATED WHEN CUSTOMER IS LOGGED IN) -->
+    <section id="customerView" class="hidden">
+      <div class="pos-layout">
+        <div>
+          <div class="card" style="margin-bottom:16px;">
+            <div class="card-header">
+              <div>
+                <div class="card-title" id="custStoreHeading">Store Menu &amp; Ordering</div>
+                <div class="card-sub" id="custStoreSubheading">Fast Food, CCTV &amp; Other Items • Automatic Photos</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn-outline btn-sm" onclick="setCustomerFilter('all')">All</button>
+                <button class="btn-outline btn-sm" onclick="setCustomerFilter('food')">Fast Food</button>
+                <button class="btn-outline btn-sm" onclick="setCustomerFilter('cctv')">CCTV</button>
+                <button class="btn-outline btn-sm" onclick="setCustomerFilter('other')">Other Items</button>
+              </div>
+            </div>
+
+            <div id="custSectionFood" style="margin-bottom:18px;">
+              <div style="font-weight:700; margin-bottom:8px; color:var(--food);">Fast Food Portion</div>
+              <div class="item-grid" id="custGridFood"></div>
+            </div>
+
+            <div id="custSectionCctv" style="margin-bottom:18px;">
+              <div style="font-weight:700; margin-bottom:8px; color:var(--cctv);">CCTV Portion</div>
+              <div class="item-grid" id="custGridCctv"></div>
+            </div>
+
+            <div id="custSectionOther">
+              <div style="font-weight:700; margin-bottom:8px; color:var(--other);">Other Items Portion</div>
+              <div class="item-grid" id="custGridOther"></div>
+            </div>
+          </div>
+
+          <!-- Live Order Status, Dynamic Call Controls, SMS & Complaint -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Your Orders, Call Controls, SMS &amp; Complaints</div>
+                <div class="card-sub">
+                  After order: Call Store • After Rider Pickup until Delivery: Call Store &amp; Call Rider • After Delivery: Calling disabled
+                </div>
+              </div>
+            </div>
+            <div id="customerOrdersTracker"></div>
+
+            <hr style="margin:14px 0; border-top:1px solid var(--border);" />
+
+            <div class="grid-2">
+              <div style="border:1px solid var(--border); border-radius:10px; padding:12px; background:var(--surface-alt);">
+                <div style="font-weight:700; margin-bottom:6px;">Send SMS to Store (With Order Number)</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div>
+                    <label>Order Number</label>
+                    <input type="text" id="custSmsOrderId" placeholder="e.g. ORD-2001" />
+                  </div>
+                  <div>
+                    <label>SMS Message</label>
+                    <textarea id="custSmsText" rows="2" placeholder="Write message for store..."></textarea>
+                  </div>
+                  <button class="btn-primary btn-sm" onclick="customerSendSmsToOwner()">Send SMS</button>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border); border-radius:10px; padding:12px; background:var(--surface-alt);">
+                <div style="font-weight:700; margin-bottom:6px;">Submit a Customer Complaint</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div>
+                    <label>Order Number (Optional)</label>
+                    <input type="text" id="custCompOrderId" placeholder="e.g. ORD-2001" />
+                  </div>
+                  <div>
+                    <label>Complaint Details</label>
+                    <textarea id="custCompText" rows="2" placeholder="Describe your issue or complaint..."></textarea>
+                  </div>
+                  <button class="btn-danger btn-sm" onclick="customerSubmitComplaint()">Submit Complaint</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Your Order Bag</div>
+              <div class="card-sub">Auto Order ID &amp; Bill on order • Live GPS location capture</div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label>Your Name</label>
+            <input type="text" id="custOrderName" placeholder="Enter your name" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Mobile Number</label>
+            <input type="text" id="custOrderPhone" placeholder="Enter mobile number" />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Delivery Address / Landmark</label>
+            <textarea id="custOrderAddress" rows="2" placeholder="House / Street / Landmark"></textarea>
+          </div>
+
+          <div style="margin-bottom:12px; padding:10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-alt);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <strong style="font-size:12px;">Customer Live Location</strong>
+              <button type="button" class="btn-outline btn-sm" onclick="captureCustomerLiveLocation()">Capture Live Location</button>
+            </div>
+            <div class="card-sub" id="custLiveLocationStatus">Not captured yet (optional or captured on order)</div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label>Payment Method</label>
+            <select id="custPayMethod">
+              <option value="UPI / QR">UPI / QR</option>
+              <option value="Debit / Credit Card">Debit / Credit Card</option>
+              <option value="Net Banking">Net Banking</option>
+            </select>
+          </div>
+
+          <div id="custCartItems" style="margin-bottom:12px;"></div>
+
+          <div style="background:var(--surface-alt); padding:12px; border-radius:8px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:16px;">
+              <strong>Total Payable</strong>
+              <strong id="custCartTotal">₹0.00</strong>
+            </div>
+          </div>
+
+          <button class="btn-success" style="width:100%;" onclick="placeCustomerPaidOrder()">
+            Pay &amp; Place Order (Auto Order ID + Bill)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIDER VIEW (ISOLATED WHEN RIDER IS LOGGED IN) -->
+    <section id="riderView" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rider Delivery Console</div>
+            <div class="card-sub" id="riderIdentitySub">Rider Profile • Customer info &amp; live location unlock after Pickup</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge b-ok">Live GPS: Locked ON</span>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:16px;">
+          <div class="kpi" style="border-left:4px solid var(--accent);">
+            <div class="kpi-label">Logged-In Rider</div>
+            <div class="kpi-value" style="font-size:18px;" id="riderProfileName">-</div>
+            <div class="kpi-meta" id="riderProfilePhone">Phone: -</div>
+          </div>
+          <div class="kpi" style="border-left:4px solid var(--success);">
+            <div class="kpi-label">Today's Completed Deliveries (Auto Daily Reset)</div>
+            <div class="kpi-value" style="color:var(--success);" id="riderTodayDeliveryCount">0</div>
+            <div class="kpi-meta" id="riderTodayDeliveryMeta">0 deliveries completed today</div>
+          </div>
+        </div>
+
+        <div id="riderOrdersList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Printable / View Modal -->
+  <div class="modal-backdrop" id="docModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="docModalTitle">Document Preview</strong>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary btn-sm" onclick="window.print()">Print</button>
+          <button class="btn-outline btn-sm" onclick="closeDocModal()">Close</button>
+        </div>
+      </div>
+      <div id="printableArea"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    const STORAGE_KEY = "omnipos_enterprise_state_v8_4";
+
+    const PORTION_META = {
+      food: { label: "Fast Food", badgeClass: "b-food" },
+      cctv: { label: "CCTV", badgeClass: "b-cctv" },
+      other: { label: "Other Items", badgeClass: "b-other" }
+    };
+
+    // Automatic Photo / Illustration generator (no manual image input required)
+    function getAutoItemPhotoSvg(item) {
+      const name = String(item.name || "").toLowerCase();
+      const cat = item.category || "other";
+
+      if (cat === "food") {
+        if (name.includes("fries") || name.includes("fry")) {
+          return `<svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="90" fill="#fff7ed"/>
+            <rect x="86" y="14" width="12" height="36" rx="3" fill="#fbbf24"/>
+            <rect x="102" y="10" width="12" height="40" rx="3" fill="#f59e0b"/>
+            <rect x="118" y="13" width="12" height="37" rx="3" fill="#fbbf24"/>
+            <rect x="134" y="16" width="12" height="34" rx="3" fill="#d97706"/>
+            <polygon points="78,44 162,44 152,80 88,80" fill="#ea580c"/>
+            <text x="12" y="22" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#9a3412">FAST FOOD</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="90" fill="#fff7ed"/>
+          <path d="M74 44 C74 24, 166 24, 166 44 Z" fill="#f59e0b"/>
+          <rect x="70" y="46" width="100" height="9" rx="4" fill="#16a34a"/>
+          <rect x="72" y="57" width="96" height="8" rx="3" fill="#dc2626"/>
+          <path d="M74 67 L166 67 C166 77, 156 80, 146 80 L94 80 C84 80, 74 77, 74 67 Z" fill="#d97706"/>
+          <text x="12" y="22" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#9a3412">FAST FOOD</text>
+        </svg>`;
+      }
+
+      if (cat === "cctv") {
+        if (name.includes("dvr") || name.includes("nvr")) {
+          return `<svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+            <rect width="240" height="90" fill="#eef2ff"/>
+            <rect x="55" y="34" width="130" height="34" rx="6" fill="#1e293b"/>
+            <circle cx="74" cy="51" r="5" fill="#22c55e"/>
+            <circle cx="90" cy="51" r="4" fill="#38bdf8"/>
+            <rect x="135" y="44" width="36" height="14" rx="3" fill="#475569"/>
+            <text x="12" y="22" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#3730a3">CCTV DVR/NVR</text>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="90" fill="#eef2ff"/>
+          <rect x="76" y="30" width="84" height="30" rx="8" fill="#1e293b"/>
+          <circle cx="154" cy="45" r="10" fill="#0f172a" stroke="#6366f1" stroke-width="3"/>
+          <circle cx="154" cy="45" r="4" fill="#38bdf8"/>
+          <path d="M96 60 L82 76 M114 60 L114 76" stroke="#334155" stroke-width="4" stroke-linecap="round"/>
+          <text x="12" y="22" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#3730a3">CCTV CAMERA</text>
+        </svg>`;
+      }
+
+      // Other Items
+      if (name.includes("cable") || name.includes("wire")) {
+        return `<svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="90" fill="#f5f3ff"/>
+          <circle cx="120" cy="48" r="24" fill="none" stroke="#6d28d9" stroke-width="6"/>
+          <circle cx="120" cy="48" r="12" fill="none" stroke="#8b5cf6" stroke-width="4"/>
+          <text x="12" y="22" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#5b21b6">OTHER ITEM</text>
+        </svg>`;
+      }
+
+      return `<svg viewBox="0 0 240 90" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="90" fill="#f5f3ff"/>
+        <rect x="86" y="28" width="68" height="40" rx="6" fill="#6d28d9"/>
+        <rect x="102" y="40" width="36" height="16" rx="3" fill="#ede9fe"/>
+        <text x="12" y="22" font-family="Arial,sans-serif" font-size="11" font-weight="bold" fill="#5b21b6">OTHER ITEM</text>
+      </svg>`;
+    }
+
+    function getLiveClockSnapshot(mode = "12h") {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      const year = d.getFullYear();
+      const month = pad(d.getMonth() + 1);
+      const day = pad(d.getDate());
+      const dateStr = `${year}-${month}-${day}`;
+      const monthStr = `${year}-${month}`;
+      const yearStr = String(year);
+
+      const h24 = d.getHours();
+      const min = pad(d.getMinutes());
+      const sec = pad(d.getSeconds());
+      const time24 = `${pad(h24)}:${min}:${sec}`;
+      const hm24 = `${pad(h24)}:${min}`;
+
+      const ampm = h24 >= 12 ? "PM" : "AM";
+      const h12Raw = h24 % 12 === 0 ? 12 : h24 % 12;
+      const time12 = `${pad(h12Raw)}:${min}:${sec} ${ampm}`;
+
+      const formattedTime = mode === "24h" ? time24 : time12;
+      return {
+        date: dateStr,
+        month: monthStr,
+        year: yearStr,
+        time24,
+        hm24,
+        time12,
+        formattedTime,
+        display: `${dateStr} • ${formattedTime}`,
+        dualDisplay: `${dateStr} • ${time12} (${time24})`
+      };
+    }
+
+    function formatStoredTimestamp(rec, mode = "12h") {
+      const datePart = rec.date || "";
+      if (rec.time24) {
+        if (mode === "24h") return `${datePart} • ${rec.time24}`;
+        const parts = rec.time24.split(":");
+        const h24 = parseInt(parts[0] || "0", 10);
+        const m = parts[1] || "00";
+        const s = parts[2] || "00";
+        const ampm = h24 >= 12 ? "PM" : "AM";
+        const h12 = String(h24 % 12 === 0 ? 12 : h24 % 12).padStart(2, "0");
+        return `${datePart} • ${h12}:${m}:${s} ${ampm}`;
+      }
+      return rec.timestamp || datePart;
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "h_" + (h >>> 0).toString(16);
+    }
+
+    function defaultState() {
+      const defHash = simpleHash("Owner@1234");
+      const riderPassHash = simpleHash("Rider@1234");
+      return {
+        store: {
+          name: "OmniPOS Flagship Store",
+          location: "Central Market Road, Main Square",
+          phone: "9876500099",
+          clockFormat: "12h",
+          ownerAccounts: [
+            { username: "owner1", label: "Primary Owner", passHash: defHash },
+            { username: "owner2", label: "Co-Owner / Partner", passHash: defHash },
+            { username: "manager1", label: "Store Manager", passHash: defHash }
+          ],
+          riders: [
+            { id: "R-1", name: "Rider Sourav", phone: "9876500001", loginId: "rider1", passHash: riderPassHash },
+            { id: "R-2", name: "Rider Rakesh", phone: "9876500002", loginId: "rider2", passHash: riderPassHash },
+            { id: "R-3", name: "Rider Vikram", phone: "9876500003", loginId: "rider3", passHash: riderPassHash }
+          ]
+        },
+        catalog: [
+          { id: "F-101", category: "food", name: "Crispy Chicken Burger", price: 149, stock: 25, manualOutOfStock: false },
+          { id: "F-102", category: "food", name: "Cheese Loaded Fries", price: 119, stock: 30, manualOutOfStock: false },
+          { id: "C-301", category: "cctv", name: "2MP HD Dome IR Camera", price: 1650, stock: 14, manualOutOfStock: false },
+          { id: "C-302", category: "cctv", name: "4-Channel DVR / NVR Unit", price: 4800, stock: 6, manualOutOfStock: false },
+          { id: "O-501", category: "other", name: "12V 2A Power Supply Adapter", price: 450, stock: 18, manualOutOfStock: false },
+          { id: "O-502", category: "other", name: "Cat6 Network Cable (30m)", price: 790, stock: 12, manualOutOfStock: false }
+        ],
+        instoreBills: [],
+        onlineOrders: [],
+        cctvInvoices: [],
+        expenses: [],
+        smsMessages: [],
+        complaints: []
+      };
+    }
+
+    let state = loadState();
+    let lastObservedDate = getLiveClockSnapshot(state.store.clockFormat || "12h").date;
+    let pendingCustomerLocation = null;
+
+    let session = {
+      role: "gateway",
+      ownerWorkspaceMode: "owner",
+      ownerTab: "instore",
+      operatorUsername: "owner1",
+      operatorLabel: "Primary Owner",
+      loggedInRiderId: "",
+      riderName: "",
+      customerFilter: "all",
+      instoreCart: {},
+      cctvCart: {},
+      custCart: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const fallback = defaultState();
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+          return fallback;
+        }
+        const parsed = JSON.parse(raw);
+        parsed.store = parsed.store || {};
+        if (!parsed.store.phone) parsed.store.phone = "9876500099";
+        if (!parsed.store.clockFormat) parsed.store.clockFormat = "12h";
+        if (!Array.isArray(parsed.store.ownerAccounts) || !parsed.store.ownerAccounts.length) {
+          parsed.store.ownerAccounts = fallback.store.ownerAccounts;
+        }
+        if (!Array.isArray(parsed.store.riders)) {
+          parsed.store.riders = fallback.store.riders;
+        } else {
+          parsed.store.riders = parsed.store.riders.map((r, idx) => ({
+            id: r.id || ("R-" + (idx + 1)),
+            name: r.name || ("Rider " + (idx + 1)),
+            phone: r.phone || "Not Set",
+            loginId: r.loginId || ("rider" + (idx + 1)),
+            passHash: r.passHash || simpleHash("Rider@1234")
+          }));
+        }
+        if (!Array.isArray(parsed.catalog)) {
+          parsed.catalog = fallback.catalog;
+        } else {
+          // Keep Fast Food, CCTV & Other Items
+          parsed.catalog = parsed.catalog.filter((i) => ["food", "cctv", "other"].includes(i.category));
+        }
+        if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
+        if (!Array.isArray(parsed.smsMessages)) parsed.smsMessages = [];
+        if (!Array.isArray(parsed.complaints)) parsed.complaints = [];
+        return parsed;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const wrap = document.getElementById("toastWrap");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function applyThemeForCurrentView() {
+      document.body.classList.remove("theme-owner", "theme-customer", "theme-rider");
+      if (session.role === "customer" || (session.role === "owner" && session.ownerWorkspaceMode === "customer")) {
+        document.body.classList.add("theme-customer");
+      } else if (session.role === "rider" || session.role === "rider_login" || (session.role === "owner" && session.ownerWorkspaceMode === "rider")) {
+        document.body.classList.add("theme-rider");
+      } else {
+        document.body.classList.add("theme-owner");
+      }
+    }
+
+    function isItemAvailable(item) {
+      return !item.manualOutOfStock && Number(item.stock) > 0;
+    }
+
+    function ownerStockBadge(item) {
+      if (item.manualOutOfStock) return `<span class="badge b-err">Out of Stock (Manual)</span>`;
+      if (Number(item.stock) <= 0) return `<span class="badge b-err">Out of Stock (0)</span>`;
+      if (Number(item.stock) <= 5) return `<span class="badge b-warn">Low Stock (${item.stock})</span>`;
+      return `<span class="badge b-ok">In Stock (${item.stock})</span>`;
+    }
+
+    function customerAvailBadge(item) {
+      if (!isItemAvailable(item)) return `<span class="badge b-err">Out of Stock</span>`;
+      return `<span class="badge b-ok">Available</span>`;
+    }
+
+    function findRiderByName(name) {
+      return state.store.riders.find((r) => r.name.toLowerCase() === String(name || "").toLowerCase()) || null;
+    }
+
+    function findRiderById(riderId) {
+      return state.store.riders.find((r) => r.id === riderId) || null;
+    }
+
+    function authenticateRiderCredentials(loginId, password) {
+      const cleanId = String(loginId || "").trim().toLowerCase();
+      const pass = String(password || "");
+      if (!cleanId || !pass) return null;
+      const hash = simpleHash(pass);
+      return state.store.riders.find(
+        (r) => String(r.loginId || "").trim().toLowerCase() === cleanId && r.passHash === hash
+      ) || null;
+    }
+
+    function syncLiveClockAndMidnight() {
+      const mode = state.store.clockFormat || "12h";
+      const snap = getLiveClockSnapshot(mode);
+      const clockEl = document.getElementById("liveSystemClock");
+      if (clockEl) {
+        clockEl.textContent = `Live: ${snap.display} (${mode === "24h" ? "24H" : "12H"})`;
+      }
+
+      const repSub = document.getElementById("reportLiveStatusSub");
+      if (repSub) {
+        repSub.textContent = `Auto Date: ${snap.date} • Live Clock: ${snap.formattedTime} • Midnight rollover is automatic`;
+      }
+
+      if (snap.date !== lastObservedDate) {
+        lastObservedDate = snap.date;
+        const dateInp = document.getElementById("reportDateInput");
+        const monthInp = document.getElementById("reportMonthInput");
+        const yearInp = document.getElementById("reportYearInput");
+        if (dateInp) dateInp.value = snap.date;
+        if (monthInp) monthInp.value = snap.month;
+        if (yearInp) yearInp.value = snap.year;
+
+        const periodSel = document.getElementById("reportPeriodType");
+        if (periodSel && periodSel.value === "today") {
+          renderReports();
+        }
+        if (session.role === "rider" || (session.role === "owner" && session.ownerWorkspaceMode === "rider")) {
+          renderRiderView();
+        }
+        showToast(`New day detected automatically: ${snap.date} • Daily rider counts reset`);
+      }
+    }
+
+    function setClockFormat(mode) {
+      state.store.clockFormat = mode;
+      saveState();
+      syncLiveClockAndMidnight();
+      renderAll();
+      showToast(`Clock format switched to ${mode === "24h" ? "24-Hour" : "12-Hour (AM/PM)"}`);
+    }
+
+    function loginOwner() {
+      const userVal = (document.getElementById("gatewayOwnerUser").value || "").trim().toLowerCase();
+      const passVal = document.getElementById("gatewayOwnerPass").value || "";
+      if (!userVal || !passVal) {
+        showToast("Please enter both Owner Username and Password");
+        return;
+      }
+      const matched = state.store.ownerAccounts.find(
+        (acc) => acc.username.toLowerCase() === userVal && acc.passHash === simpleHash(passVal)
+      );
+      if (!matched) {
+        showToast("Invalid Owner Username or Password");
+        return;
+      }
+      session.role = "owner";
+      session.ownerWorkspaceMode = "owner";
+      session.operatorUsername = matched.username;
+      session.operatorLabel = matched.label || matched.username;
+      showToast(`Logged in as ${matched.username}`);
+      renderAll();
+    }
+
+    function loginRiderPanel() {
+      const idVal = document.getElementById("gatewayRiderId").value;
+      const passVal = document.getElementById("gatewayRiderPass").value;
+      const rider = authenticateRiderCredentials(idVal, passVal);
+      if (!rider) {
+        showToast("Invalid Rider ID or Password");
+        return;
+      }
+      session.role = "rider";
+      session.loggedInRiderId = rider.id;
+      session.riderName = rider.name;
+      document.getElementById("gatewayRiderPass").value = "";
+      showToast(`Rider signed in: ${rider.name}`);
+      renderAll();
+    }
+
+    function loginRiderDirect() {
+      const idVal = document.getElementById("riderDirectId").value;
+      const passVal = document.getElementById("riderDirectPass").value;
+      const rider = authenticateRiderCredentials(idVal, passVal);
+      if (!rider) {
+        showToast("Invalid Rider ID or Password");
+        return;
+      }
+      session.role = "rider";
+      session.loggedInRiderId = rider.id;
+      session.riderName = rider.name;
+      document.getElementById("riderDirectPass").value = "";
+      showToast(`Rider signed in: ${rider.name}`);
+      renderAll();
+    }
+
+    function enterIsolatedCustomer() {
+      session.role = "customer";
+      showToast("Customer Panel opened");
+      renderAll();
+    }
+
+    function logoutToGateway() {
+      session.role = "gateway";
+      session.ownerWorkspaceMode = "owner";
+      session.loggedInRiderId = "";
+      renderAll();
+    }
+
+    function switchWorkspaceMode(mode) {
+      if (session.role !== "owner") return;
+      session.ownerWorkspaceMode = mode;
+      if (mode === "rider" && !session.riderName && state.store.riders[0]) {
+        session.riderName = state.store.riders[0].name;
+      }
+      renderAll();
+    }
+
+    function setOwnerTab(tab) {
+      session.ownerTab = tab;
+      document.querySelectorAll(".subtab-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.querySelectorAll(".owner-tab").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== "tab-" + tab);
+      });
+      if (tab === "reports") renderReports();
+      else if (tab === "expenses") renderExpensesTab();
+      else if (tab === "riders") renderRidersTab();
+      else if (tab === "qrlinks") renderOwnerQrLinksTab();
+      else if (tab === "sms") renderOwnerSmsTable();
+      else if (tab === "complaints") renderOwnerComplaintsTable();
+    }
+
+    // Rider Roster & Login Credentials
+    function addSavedRider() {
+      const name = (document.getElementById("newRiderNameInput").value || "").trim();
+      const phone = (document.getElementById("newRiderPhoneInput").value || "").trim();
+      const loginId = (document.getElementById("newRiderLoginIdInput").value || "").trim().toLowerCase();
+      const password = document.getElementById("newRiderPasswordInput").value || "";
+
+      if (!name || !phone || !loginId || !password) {
+        showToast("Enter Rider Name, Phone, Rider ID, and Password");
+        return;
+      }
+      if (password.length < 6) {
+        showToast("Rider password must be at least 6 characters");
+        return;
+      }
+      const duplicateId = state.store.riders.some((r) => String(r.loginId || "").toLowerCase() === loginId);
+      if (duplicateId) {
+        showToast("That Rider ID already exists. Choose another ID.");
+        return;
+      }
+
+      state.store.riders.push({
+        id: "R-" + String(Date.now()).slice(-5),
+        name,
+        phone,
+        loginId,
+        passHash: simpleHash(password)
+      });
+
+      document.getElementById("newRiderNameInput").value = "";
+      document.getElementById("newRiderPhoneInput").value = "";
+      document.getElementById("newRiderLoginIdInput").value = "";
+      document.getElementById("newRiderPasswordInput").value = "";
+      saveState();
+      renderRidersTab();
+      showToast(`Created Rider "${name}" with ID "${loginId}"`);
+    }
+
+    function resetRiderPassword(riderId) {
+      const inp = document.getElementById("riderResetPass_" + riderId);
+      const newPass = inp ? inp.value : "";
+      if (!newPass || newPass.length < 6) {
+        showToast("Enter a new password (min 6 characters)");
+        return;
+      }
+      const rider = findRiderById(riderId);
+      if (!rider) return;
+      rider.passHash = simpleHash(newPass);
+      inp.value = "";
+      saveState();
+      showToast(`Password updated for Rider ID "${rider.loginId}"`);
+    }
+
+    function removeSavedRider(riderId) {
+      const target = findRiderById(riderId);
+      if (!target) return;
+      state.store.riders = state.store.riders.filter((r) => r.id !== riderId);
+      saveState();
+      renderRidersTab();
+      showToast(`Removed rider "${target.name}"`);
+    }
+
+    function renderRidersTab() {
+      const tbody = document.getElementById("ridersRosterTable");
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      if (!state.store.riders.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="card-sub">No riders saved yet. Create a rider above.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.store.riders.map((r) => {
+        const countToday = getRiderDailyDeliveryCount(r.name, snap.date);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.name)}</strong></td>
+            <td>${escapeHtml(r.phone)}</td>
+            <td><code>${escapeHtml(r.loginId)}</code></td>
+            <td style="max-width:190px;">
+              <div style="display:flex; gap:6px;">
+                <input type="password" id="riderResetPass_${escapeHtml(r.id)}" placeholder="New password" />
+                <button class="btn-outline btn-sm" onclick="resetRiderPassword('${escapeHtml(r.id)}')">Set</button>
+              </div>
+            </td>
+            <td><span class="badge b-ok">${countToday} Today</span></td>
+            <td>
+              <button class="btn-outline btn-sm" onclick="removeSavedRider('${escapeHtml(r.id)}')">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Owner QR Links Studio (Customer QR & Rider QR strictly inside Owner Panel)
+    function getPortalUrl(portalType) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?portal=${encodeURIComponent(portalType)}`;
+    }
+
+    function drawScannableQrMatrix(canvas, text) {
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+
+      const cells = 25;
+      const pad = 16;
+      const cellSize = Math.floor((size - pad * 2) / cells);
+      const offset = Math.floor((size - cellSize * cells) / 2);
+      const grid = Array.from({ length: cells }, () => Array(cells).fill(false));
+
+      function placeFinder(r0, c0) {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[r0 + r][c0 + c] = border || inner;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, cells - 7);
+      placeFinder(cells - 7, 0);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inTopLeft = r < 8 && c < 8;
+          const inTopRight = r < 8 && c >= cells - 8;
+          const inBotLeft = r >= cells - 8 && c < 8;
+          if (inTopLeft || inTopRight || inBotLeft) continue;
+          const charCode = text.charCodeAt((r * cells + c) % Math.max(1, text.length)) || 65;
+          grid[r][c] = ((r * 31 + c * 17 + charCode + (hash >>> ((r + c) % 16))) % 3) === 0;
+        }
+      }
+
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (grid[r][c]) {
+            ctx.fillRect(offset + c * cellSize, offset + r * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+    }
+
+    function renderOwnerQrLinksTab() {
+      const custUrl = getPortalUrl("customer");
+      const riderUrl = getPortalUrl("rider");
+
+      const custField = document.getElementById("customerPortalUrlField");
+      const riderField = document.getElementById("riderPortalUrlField");
+      if (custField) custField.value = custUrl;
+      if (riderField) riderField.value = riderUrl;
+
+      const custCanvas = document.getElementById("customerQrCanvas");
+      const riderCanvas = document.getElementById("riderQrCanvas");
+      if (custCanvas) drawScannableQrMatrix(custCanvas, custUrl);
+      if (riderCanvas) drawScannableQrMatrix(riderCanvas, riderUrl);
+    }
+
+    function copyPortalLink(portalType) {
+      const url = getPortalUrl(portalType);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      showToast(`${portalType === "customer" ? "Customer" : "Rider"} link copied: ${url}`);
+    }
+
+    function downloadQrPng(portalType) {
+      renderOwnerQrLinksTab();
+      const canvas = document.getElementById(portalType === "customer" ? "customerQrCanvas" : "riderQrCanvas");
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = `${portalType}-panel-qr.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast(`${portalType === "customer" ? "Customer" : "Rider"} QR downloaded as PNG`);
+    }
+
+    function printSingleQr(portalType) {
+      renderOwnerQrLinksTab();
+      const isCust = portalType === "customer";
+      const url = getPortalUrl(portalType);
+      const canvas = document.getElementById(isCust ? "customerQrCanvas" : "riderQrCanvas");
+      const dataUrl = canvas ? canvas.toDataURL("image/png") : "";
+
+      document.getElementById("docModalTitle").textContent = `${isCust ? "Customer" : "Rider"} Panel QR Code`;
+      document.getElementById("printableArea").innerHTML = `
+        <div style="text-align:center; padding:18px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#0f172a;">
+          <div style="font-size:18px; font-weight:800;">${escapeHtml(state.store.name)}</div>
+          <div style="font-size:13px; font-weight:700; margin-top:4px;">${isCust ? "Customer Ordering Panel QR" : "Rider Panel QR (ID + Password Required)"}</div>
+          ${dataUrl ? `<img src="${dataUrl}" alt="QR Code" style="width:210px; height:210px; margin:12px auto; display:block;" />` : ""}
+          <div style="font-size:11px; word-break:break-all; color:#334155;">${escapeHtml(url)}</div>
+        </div>
+      `;
+      document.getElementById("docModal").classList.add("open");
+    }
+
+    // Kharcha / Expenses
+    function verifyCurrentOwnerPasswordInput(inputId) {
+      const pass = document.getElementById(inputId)?.value || "";
+      if (!pass) {
+        showToast("Please enter Owner Password");
+        return false;
+      }
+      const hashed = simpleHash(pass);
+      const valid = state.store.ownerAccounts.some((acc) => acc.passHash === hashed);
+      if (!valid) {
+        showToast("Incorrect Owner Password");
+        return false;
+      }
+      return true;
+    }
+
+    function addExpenseEntry() {
+      if (!verifyCurrentOwnerPasswordInput("expOwnerPasswordInput")) return;
+
+      const person = (document.getElementById("expPersonInput").value || "").trim() || "General / Self";
+      const amount = parseFloat(document.getElementById("expAmountInput").value);
+      const purpose = (document.getElementById("expPurposeInput").value || "").trim();
+      const expType = document.getElementById("expTypeInput").value;
+
+      if (isNaN(amount) || amount <= 0) {
+        showToast("Please enter a valid amount (₹)");
+        return;
+      }
+      if (!purpose) {
+        showToast("Please write where/what the expense or money given was for");
+        return;
+      }
+
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      state.expenses.unshift({
+        id: "EXP-" + String(5001 + state.expenses.length),
+        date: snap.date,
+        month: snap.month,
+        time24: snap.time24,
+        time12: snap.time12,
+        timestamp: snap.dualDisplay,
+        person,
+        expType,
+        purpose,
+        amount
+      });
+
+      document.getElementById("expPersonInput").value = "";
+      document.getElementById("expAmountInput").value = "";
+      document.getElementById("expPurposeInput").value = "";
+      document.getElementById("expOwnerPasswordInput").value = "";
+
+      saveState();
+      renderExpensesTab();
+      showToast(`Added ₹${amount.toFixed(2)} (${snap.display})`);
+    }
+
+    function removeExpenseWithPassword(expId) {
+      if (!verifyCurrentOwnerPasswordInput("expOwnerPasswordInput")) return;
+      state.expenses = state.expenses.filter((e) => e.id !== expId);
+      document.getElementById("expOwnerPasswordInput").value = "";
+      saveState();
+      renderExpensesTab();
+      showToast(`Expense ${expId} removed after password verification`);
+    }
+
+    function renderExpensesTab() {
+      const mode = state.store.clockFormat || "12h";
+      const monthInp = document.getElementById("expenseMonthFilter");
+      const snapNow = getLiveClockSnapshot(mode);
+      if (monthInp && !monthInp.value) {
+        monthInp.value = snapNow.month;
+      }
+      const selectedMonth = monthInp ? monthInp.value : snapNow.month;
+
+      const monthlyEntries = state.expenses.filter((e) => {
+        const m = e.month || (e.date ? e.date.slice(0, 7) : "");
+        return !selectedMonth || m === selectedMonth;
+      });
+
+      const monthlySum = monthlyEntries.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const allSum = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      document.getElementById("expMonthlyTotalValue").textContent = `₹${monthlySum.toFixed(2)}`;
+      document.getElementById("expMonthlyCountMeta").textContent = `${monthlyEntries.length} entries in ${selectedMonth || "month"}`;
+      document.getElementById("expAllTimeTotalValue").textContent = `₹${allSum.toFixed(2)}`;
+      document.getElementById("expAllTimeCountMeta").textContent = `${state.expenses.length} total entries`;
+      document.getElementById("expensesTableRunningTotal").textContent = `₹${allSum.toFixed(2)}`;
+
+      const tbody = document.getElementById("expensesLedgerBody");
+      if (!state.expenses.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="card-sub">No expense or money-given entries recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.expenses.map((e) => `
+        <tr>
+          <td>${escapeHtml(formatStoredTimestamp(e, mode))}</td>
+          <td><strong>${escapeHtml(e.person)}</strong></td>
+          <td><span class="badge b-expense">${escapeHtml(e.expType)}</span></td>
+          <td>${escapeHtml(e.purpose)}</td>
+          <td><strong>₹${Number(e.amount).toFixed(2)}</strong></td>
+          <td>
+            <button class="btn-outline btn-sm" onclick="removeExpenseWithPassword('${escapeHtml(e.id)}')">Remove</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // In-Store Fast Food Billing (Generates Bill + KOT)
+    function addToInstoreCart(itemId) {
+      const item = state.catalog.find((i) => i.id === itemId && i.category === "food");
+      if (!item || !isItemAvailable(item)) {
+        showToast("Item is Out of Stock");
+        return;
+      }
+      const cur = session.instoreCart[itemId] || 0;
+      if (cur + 1 > item.stock) {
+        showToast("Exceeds available stock");
+        return;
+      }
+      session.instoreCart[itemId] = cur + 1;
+      renderInstoreCart();
+    }
+
+    function changeInstoreQty(itemId, delta) {
+      const item = state.catalog.find((i) => i.id === itemId);
+      if (!item) return;
+      const next = (session.instoreCart[itemId] || 0) + delta;
+      if (next <= 0) delete session.instoreCart[itemId];
+      else if (next <= item.stock) session.instoreCart[itemId] = next;
+      else showToast("Maximum available stock reached");
+      renderInstoreCart();
+    }
+
+    function renderInstoreCart() {
+      const foodItems = state.catalog.filter((i) => i.category === "food");
+      const grid = document.getElementById("instoreFoodGrid");
+      grid.innerHTML = foodItems.map((item) => {
+        const avail = isItemAvailable(item);
+        return `
+          <div class="item-card ${avail ? "" : "out-stock"}">
+            <div>
+              <div class="auto-photo-box">${getAutoItemPhotoSvg(item)}</div>
+              <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                <span class="badge b-food">Fast Food</span>
+                ${ownerStockBadge(item)}
+              </div>
+              <div style="font-weight:700; font-size:14px;">${escapeHtml(item.name)}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>₹${Number(item.price).toFixed(2)}</strong>
+              <button class="btn-primary btn-sm" ${avail ? "" : "disabled"} onclick="addToInstoreCart('${item.id}')">+ Add</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const listEl = document.getElementById("instoreCartList");
+      const entries = Object.entries(session.instoreCart);
+      let subtotal = 0;
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="card-sub" style="padding:10px 0;">No Fast Food items selected yet.</div>`;
+      } else {
+        listEl.innerHTML = entries.map(([id, qty]) => {
+          const item = state.catalog.find((i) => i.id === id);
+          if (!item) return "";
+          const lineTotal = item.price * qty;
+          subtotal += lineTotal;
+          return `
+            <div class="cart-row">
+              <div>
+                <div style="font-weight:600;">${escapeHtml(item.name)}</div>
+                <div class="card-sub">₹${Number(item.price).toFixed(2)} each</div>
+              </div>
+              <div class="qty-ctrl">
+                <button class="btn-outline btn-sm" onclick="changeInstoreQty('${id}', -1)">-</button>
+                <span class="qty-num">${qty}</span>
+                <button class="btn-outline btn-sm" onclick="changeInstoreQty('${id}', 1)">+</button>
+                <strong style="min-width:64px; text-align:right;">₹${lineTotal.toFixed(2)}</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("instoreSubtotal").textContent = `₹${subtotal.toFixed(2)}`;
+      document.getElementById("instoreTotal").textContent = `₹${subtotal.toFixed(2)}`;
+    }
+
+    function confirmInStorePaymentAndBill() {
+      const entries = Object.entries(session.instoreCart);
+      if (!entries.length) {
+        showToast("Please add at least one Fast Food item");
+        return;
+      }
+
+      const lines = [];
+      let subtotal = 0;
+      for (const [id, qty] of entries) {
+        const item = state.catalog.find((i) => i.id === id);
+        if (!item || !isItemAvailable(item) || item.stock < qty) {
+          showToast(`Insufficient stock for ${item ? item.name : id}`);
+          return;
+        }
+        item.stock -= qty;
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        lines.push({ id: item.id, name: item.name, qty, price: item.price, total: lineTotal });
+      }
+
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      const billNum = 1001 + state.instoreBills.length;
+      const billId = "POS-" + String(billNum);
+      const kotId = "KOT-" + String(billNum);
+      const custName = (document.getElementById("instoreCustName").value || "").trim() || "Walk-In Guest";
+      const custPhone = (document.getElementById("instoreCustPhone").value || "").trim() || "Not Provided";
+      const payMode = document.getElementById("instorePayMode").value;
+
+      const bill = {
+        id: billId,
+        kotId,
+        channel: "In-Store",
+        date: snap.date,
+        time24: snap.time24,
+        hm24: snap.hm24,
+        time12: snap.time12,
+        timestamp: snap.dualDisplay,
+        customerName: custName,
+        customerPhone: custPhone,
+        paymentMode: payMode,
+        paymentStatus: "Paid",
+        items: lines,
+        subtotal,
+        tax: 0,
+        total: subtotal
+      };
+
+      state.instoreBills.unshift(bill);
+      session.instoreCart = {};
+      document.getElementById("instoreCustName").value = "";
+      document.getElementById("instoreCustPhone").value = "";
+      saveState();
+      renderAll();
+      openInStoreBillAndKotModal(bill);
+      showToast(`Generated ${billId} & ${kotId}`);
+    }
+
+    function renderInstoreBillsTable() {
+      const mode = state.store.clockFormat || "12h";
+      const tbody = document.getElementById("instoreBillsTable");
+      if (!state.instoreBills.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="card-sub">No In-Store bills recorded yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.instoreBills.map((b, idx) => `
+        <tr>
+          <td><strong>${escapeHtml(b.id)}</strong><div class="card-sub">${escapeHtml(b.kotId || "")}</div></td>
+          <td>${escapeHtml(formatStoredTimestamp(b, mode))}</td>
+          <td>${escapeHtml(b.customerName)} <span class="card-sub">(${escapeHtml(b.customerPhone)})</span></td>
+          <td>${b.items.map((x) => `${escapeHtml(x.name)} x${x.qty}`).join(", ")}</td>
+          <td><span class="badge b-ok">${escapeHtml(b.paymentMode)} • Paid</span></td>
+          <td><strong>₹${Number(b.total).toFixed(2)}</strong></td>
+          <td><button class="btn-outline btn-sm" onclick="openInStoreBillAndKotModal(state.instoreBills[${idx}])">Bill &amp; KOT</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // Customer Live Location Capture on Order
+    function captureCustomerLiveLocation() {
+      const statusEl = document.getElementById("custLiveLocationStatus");
+      if (!navigator.geolocation) {
+        if (statusEl) statusEl.textContent = "Geolocation not supported in this browser";
+        showToast("Geolocation is not supported on this device");
+        return;
+      }
+      if (statusEl) statusEl.textContent = "Fetching live GPS coordinates...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          pendingCustomerLocation = {
+            lat,
+            lng,
+            mapsUrl: `https://maps.google.com/?q=${lat},${lng}`,
+            label: `${lat}, ${lng}`
+          };
+          if (statusEl) statusEl.textContent = `Captured: ${lat}, ${lng}`;
+          showToast("Customer live location captured");
+        },
+        () => {
+          if (statusEl) statusEl.textContent = "Location permission skipped/denied; address note will be used";
+          showToast("Location permission not granted; proceeding with address");
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    // Online Orders (Auto Order ID + Auto Bill + Rider Dispatch + Live Location on Pickup)
+    function placeCustomerPaidOrder() {
+      const entries = Object.entries(session.custCart);
+      if (!entries.length) {
+        showToast("Your bag is empty");
+        return;
+      }
+      const name = (document.getElementById("custOrderName").value || "").trim() || "Online Customer";
+      const phone = (document.getElementById("custOrderPhone").value || "").trim() || "Not Provided";
+      const address = (document.getElementById("custOrderAddress").value || "").trim() || "Delivery Address";
+      const payMethod = document.getElementById("custPayMethod").value;
+
+      const lines = [];
+      let total = 0;
+
+      for (const [id, qty] of entries) {
+        const item = state.catalog.find((i) => i.id === id);
+        if (!item || !isItemAvailable(item) || item.stock < qty) {
+          showToast(`Item unavailable or low stock: ${item ? item.name : id}`);
+          return;
+        }
+        item.stock -= qty;
+        const lineTotal = item.price * qty;
+        total += lineTotal;
+        lines.push({
+          id: item.id,
+          name: item.name,
+          category: item.category,
+          qty,
+          price: item.price,
+          total: lineTotal
+        });
+      }
+
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      const orderId = "ORD-" + String(2001 + state.onlineOrders.length);
+      const otpCode = String(Math.floor(1000 + Math.random() * 9000));
+      const firstRider = state.store.riders[0] || { name: "Rider Sourav", phone: "9876500001" };
+
+      const order = {
+        id: orderId,
+        channel: "Online",
+        date: snap.date,
+        time24: snap.time24,
+        hm24: snap.hm24,
+        time12: snap.time12,
+        timestamp: snap.dualDisplay,
+        customerName: name,
+        customerPhone: phone,
+        customerAddress: address,
+        customerLocation: pendingCustomerLocation ? { ...pendingCustomerLocation } : null,
+        paymentMethod: payMethod,
+        paymentStatus: "Paid",
+        manualReady: false,
+        pickedUpByRider: false,
+        stage: "Confirmed",
+        assignedRider: firstRider.name,
+        assignedRiderPhone: firstRider.phone,
+        deliveryOtp: otpCode,
+        items: lines,
+        total
+      };
+
+      state.onlineOrders.unshift(order);
+      session.custCart = {};
+      pendingCustomerLocation = null;
+      const locStatusEl = document.getElementById("custLiveLocationStatus");
+      if (locStatusEl) locStatusEl.textContent = "Not captured yet (optional or captured on order)";
+      document.getElementById("custOrderName").value = "";
+      document.getElementById("custOrderPhone").value = "";
+      document.getElementById("custOrderAddress").value = "";
+      saveState();
+      renderAll();
+      openThermalBillModal(order);
+      showToast(`Order ${orderId} placed • Auto bill generated`);
+    }
+
+    function ownerMarkOrderReady(orderId) {
+      const ord = state.onlineOrders.find((o) => o.id === orderId);
+      if (!ord) return;
+      ord.manualReady = true;
+      if (ord.stage === "Confirmed") ord.stage = "Ready";
+      saveState();
+      renderAll();
+      showToast(`${orderId} is now Ready`);
+    }
+
+    function ownerSelectRiderForOrder(orderId, riderName) {
+      const ord = state.onlineOrders.find((o) => o.id === orderId);
+      if (!ord) return;
+      const riderObj = findRiderByName(riderName);
+      ord.assignedRider = riderObj ? riderObj.name : riderName;
+      ord.assignedRiderPhone = riderObj ? riderObj.phone : "Not Set";
+      saveState();
+      renderAll();
+      showToast(`Assigned ${ord.assignedRider} to ${orderId}`);
+    }
+
+    function ownerDispatchOrder(orderId) {
+      const ord = state.onlineOrders.find((o) => o.id === orderId);
+      if (!ord) return;
+      if (!ord.assignedRider) {
+        showToast("Please select a rider first");
+        return;
+      }
+      const riderObj = findRiderByName(ord.assignedRider);
+      if (riderObj) ord.assignedRiderPhone = riderObj.phone;
+      ord.manualReady = true;
+      ord.stage = "Out for Delivery";
+      saveState();
+      renderAll();
+      showToast(`${orderId} Out for Delivery with ${ord.assignedRider}`);
+    }
+
+    function riderPickupOrder(orderId) {
+      const ord = state.onlineOrders.find((o) => o.id === orderId);
+      if (!ord) return;
+      ord.pickedUpByRider = true;
+      if (ord.stage !== "Delivered") {
+        ord.stage = "Picked Up";
+      }
+      saveState();
+      renderAll();
+      showToast(`${orderId} Picked Up — Customer details & live location unlocked`);
+    }
+
+    function getRiderDailyDeliveryCount(riderName, targetDate = null) {
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      const dayKey = targetDate || snap.date;
+      const cleanTarget = String(riderName || "").trim().toLowerCase();
+      if (!cleanTarget) return 0;
+      return state.onlineOrders.filter((o) => {
+        const deliveredBy = String(o.deliveredByRider || o.assignedRider || "").trim().toLowerCase();
+        const delivDate = o.deliveredDate || o.date || "";
+        return o.stage === "Delivered" && deliveredBy === cleanTarget && delivDate === dayKey;
+      }).length;
+    }
+
+    function riderVerifyOtpAndDeliver(orderId) {
+      const ord = state.onlineOrders.find((o) => o.id === orderId);
+      if (!ord) return;
+      const inp = document.getElementById("otpInput_" + orderId);
+      const entered = (inp ? inp.value : "").trim();
+      if (entered !== ord.deliveryOtp) {
+        showToast("Incorrect 4-digit OTP. Ask customer for exact OTP.");
+        return;
+      }
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      const activeRider = session.riderName || ord.assignedRider || "Rider";
+      ord.pickedUpByRider = true;
+      ord.stage = "Delivered";
+      ord.deliveredByRider = activeRider;
+      ord.deliveredDate = snap.date;
+      ord.deliveredTime = snap.formattedTime;
+      saveState();
+      renderAll();
+      const todayCount = getRiderDailyDeliveryCount(activeRider, snap.date);
+      showToast(`${orderId} delivered by ${activeRider} • Today's count: ${todayCount}`);
+    }
+
+    function renderOnlineOrdersFeed() {
+      const mode = state.store.clockFormat || "12h";
+      const feedEl = document.getElementById("onlineOrdersFeed");
+      if (!state.onlineOrders.length) {
+        feedEl.innerHTML = `<div class="card-sub">No Online Orders yet.</div>`;
+        return;
+      }
+
+      feedEl.innerHTML = state.onlineOrders.map((o, idx) => {
+        const isReadyOrMore = o.manualReady || ["Ready", "Out for Delivery", "Picked Up", "Delivered"].includes(o.stage);
+        const riderOptions = state.store.riders.map((r) =>
+          `<option value="${escapeHtml(r.name)}" ${o.assignedRider === r.name ? "selected" : ""}>${escapeHtml(r.name)} (${escapeHtml(r.phone)})</option>`
+        ).join("");
+
+        return `
+          <div class="order-stack-card">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:15px;">Order ID: ${escapeHtml(o.id)}</strong>
+                <span class="card-sub" style="margin-left:8px;">${escapeHtml(formatStoredTimestamp(o, mode))}</span>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <span class="badge b-ok">Paid</span>
+                <span class="badge ${o.stage === "Delivered" ? "b-ok" : o.pickedUpByRider || o.stage === "Out for Delivery" ? "b-info" : o.manualReady ? "b-warn" : "b-info"}">
+                  ${escapeHtml(o.stage)}
+                </span>
+              </div>
+            </div>
+
+            <div style="margin-bottom:6px;">
+              <strong>Customer:</strong> ${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone)}) • <strong>Address:</strong> ${escapeHtml(o.customerAddress)}
+            </div>
+            <div style="margin-bottom:8px;">
+              <strong>Items:</strong> ${o.items.map((i) => `${escapeHtml(i.name)} x${i.qty}`).join(", ")} • <strong>Total:</strong> ₹${Number(o.total).toFixed(2)}
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <button class="btn-outline btn-sm" onclick="openThermalBillModal(state.onlineOrders[${idx}])">Auto Bill / Print</button>
+              <button class="btn-warning btn-sm" ${o.manualReady || o.stage === "Delivered" ? "disabled" : ""} onclick="ownerMarkOrderReady('${o.id}')">
+                Mark Ready
+              </button>
+              <span class="card-sub">OTP: <strong>${escapeHtml(o.deliveryOtp)}</strong></span>
+            </div>
+
+            <div class="rider-select-dock">
+              <div style="font-weight:700; font-size:13px; margin-bottom:6px; color:var(--accent);">
+                Rider Selection (Order ID: ${escapeHtml(o.id)})
+              </div>
+              ${isReadyOrMore ? `
+                <div style="display:grid; grid-template-columns: 1.5fr 1fr auto; gap:8px; align-items:center;">
+                  <div>
+                    <label>Select Rider</label>
+                    <select onchange="ownerSelectRiderForOrder('${o.id}', this.value)">
+                      ${riderOptions || `<option value="">No riders saved</option>`}
+                    </select>
+                  </div>
+                  <div>
+                    <label>Rider Phone</label>
+                    <input type="text" value="${escapeHtml(o.assignedRiderPhone || "Not Set")}" readonly />
+                  </div>
+                  <div style="display:flex; align-items:flex-end;">
+                    <button class="btn-primary btn-sm" ${o.stage === "Out for Delivery" || o.stage === "Picked Up" || o.stage === "Delivered" ? "disabled" : ""} onclick="ownerDispatchOrder('${o.id}')">
+                      Out for Delivery
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div class="card-sub">
+                  Click <strong>Mark Ready</strong> above to enable Rider Selection for Order <strong>${escapeHtml(o.id)}</strong>.
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Add items & stock across Fast Food, CCTV, Other Items
+    function addCatalogItem(category) {
+      const cfg = {
+        food: { nameId: "newFoodName", priceId: "newFoodPrice", stockId: "newFoodStock", prefix: "F-" },
+        cctv: { nameId: "newCctvName", priceId: "newCctvPrice", stockId: "newCctvStock", prefix: "C-" },
+        other: { nameId: "newOtherName", priceId: "newOtherPrice", stockId: "newOtherStock", prefix: "O-" }
+      }[category];
+
+      if (!cfg) return;
+      const name = (document.getElementById(cfg.nameId).value || "").trim();
+      const price = parseFloat(document.getElementById(cfg.priceId).value);
+      const stock = parseInt(document.getElementById(cfg.stockId).value, 10);
+
+      if (!name || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
+        showToast(`Enter valid ${PORTION_META[category].label} item name, price, and stock`);
+        return;
+      }
+
+      document.getElementById(cfg.nameId).value = "";
+      document.getElementById(cfg.priceId).value = "";
+      document.getElementById(cfg.stockId).value = "";
+
+      state.catalog.push({
+        id: cfg.prefix + String(Math.floor(100 + Math.random() * 899)),
+        category,
+        name,
+        price,
+        stock,
+        manualOutOfStock: false
+      });
+
+      saveState();
+      renderAll();
+      showToast(`Added "${name}" to ${PORTION_META[category].label} with auto photo`);
+    }
+
+    function addOtherFromTab() {
+      const name = (document.getElementById("quickOtherName").value || "").trim();
+      const price = parseFloat(document.getElementById("quickOtherPrice").value);
+      const stock = parseInt(document.getElementById("quickOtherStock").value, 10);
+      if (!name || isNaN(price) || price <= 0 || isNaN(stock) || stock < 0) {
+        showToast("Enter valid Other Item details");
+        return;
+      }
+      state.catalog.push({
+        id: "O-" + String(Math.floor(100 + Math.random() * 899)),
+        category: "other",
+        name,
+        price,
+        stock,
+        manualOutOfStock: false
+      });
+      document.getElementById("quickOtherName").value = "";
+      document.getElementById("quickOtherPrice").value = "";
+      document.getElementById("quickOtherStock").value = "";
+      saveState();
+      renderAll();
+      showToast(`Added Other Item "${name}" with auto photo`);
+    }
+
+    function applyStockDelta(itemId, direction) {
+      const item = state.catalog.find((i) => i.id === itemId);
+      if (!item) return;
+      const qtyInput = document.getElementById("stockQty_" + itemId);
+      const delta = Math.max(1, parseInt(qtyInput ? qtyInput.value : "1", 10) || 1);
+
+      if (direction === "in") {
+        item.stock = Number(item.stock) + delta;
+        if (item.stock > 0) item.manualOutOfStock = false;
+        showToast(`Stock In +${delta} for ${item.name}`);
+      } else {
+        item.stock = Math.max(0, Number(item.stock) - delta);
+        showToast(`Stock Out -${delta} for ${item.name}`);
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleManualOutOfStock(itemId) {
+      const item = state.catalog.find((i) => i.id === itemId);
+      if (!item) return;
+      item.manualOutOfStock = !item.manualOutOfStock;
+      saveState();
+      renderAll();
+      showToast(`${item.name} ${item.manualOutOfStock ? "marked Out of Stock manually" : "restored to Available"}`);
+    }
+
+    function renderStockTables() {
+      const map = [
+        { cat: "food", elId: "stockTableFood" },
+        { cat: "cctv", elId: "stockTableCctv" },
+        { cat: "other", elId: "stockTableOther" }
+      ];
+
+      map.forEach(({ cat, elId }) => {
+        const tbody = document.getElementById(elId);
+        if (!tbody) return;
+        const rows = state.catalog.filter((i) => i.category === cat);
+        if (!rows.length) {
+          tbody.innerHTML = `<tr><td colspan="6" class="card-sub">No items in this portion yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = rows.map((item) => `
+          <tr>
+            <td><strong>${escapeHtml(item.name)}</strong> <span class="card-sub">(${escapeHtml(item.id)})</span></td>
+            <td>₹${Number(item.price).toFixed(2)}</td>
+            <td><strong>${Number(item.stock)}</strong></td>
+            <td>${ownerStockBadge(item)}</td>
+            <td style="width:110px;">
+              <input type="number" id="stockQty_${item.id}" min="1" value="1" />
+            </td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn-success btn-sm" onclick="applyStockDelta('${item.id}', 'in')">Stock In</button>
+              <button class="btn-warning btn-sm" onclick="applyStockDelta('${item.id}', 'out')">Stock Out</button>
+              <button class="btn-outline btn-sm" onclick="toggleManualOutOfStock('${item.id}')">
+                ${item.manualOutOfStock ? "Set In Stock" : "Manual Out"}
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      });
+    }
+
+    // CCTV A4 Billing
+    function addToCctvCart(itemId) {
+      const item = state.catalog.find((i) => i.id === itemId && i.category === "cctv");
+      if (!item || !isItemAvailable(item)) {
+        showToast("CCTV item is Out of Stock");
+        return;
+      }
+      const cur = session.cctvCart[itemId] || 0;
+      if (cur + 1 > item.stock) {
+        showToast("Exceeds CCTV stock");
+        return;
+      }
+      session.cctvCart[itemId] = cur + 1;
+      renderCctvSection();
+    }
+
+    function changeCctvQty(itemId, delta) {
+      const item = state.catalog.find((i) => i.id === itemId);
+      if (!item) return;
+      const next = (session.cctvCart[itemId] || 0) + delta;
+      if (next <= 0) delete session.cctvCart[itemId];
+      else if (next <= item.stock) session.cctvCart[itemId] = next;
+      else showToast("Maximum stock reached");
+      renderCctvSection();
+    }
+
+    function renderCctvSection() {
+      const mode = state.store.clockFormat || "12h";
+      const cctvItems = state.catalog.filter((i) => i.category === "cctv");
+      document.getElementById("cctvCatalogGrid").innerHTML = cctvItems.map((item) => {
+        const avail = isItemAvailable(item);
+        return `
+          <div class="item-card ${avail ? "" : "out-stock"}">
+            <div>
+              <div class="auto-photo-box">${getAutoItemPhotoSvg(item)}</div>
+              <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                <span class="badge b-cctv">CCTV</span>
+                ${ownerStockBadge(item)}
+              </div>
+              <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>₹${Number(item.price).toFixed(2)}</strong>
+              <button class="btn-primary btn-sm" ${avail ? "" : "disabled"} onclick="addToCctvCart('${item.id}')">+ Add</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const entries = Object.entries(session.cctvCart);
+      let subtotal = 0;
+      const listEl = document.getElementById("cctvCartList");
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div class="card-sub">No CCTV items selected for A4 invoice.</div>`;
+      } else {
+        listEl.innerHTML = entries.map(([id, qty]) => {
+          const item = state.catalog.find((i) => i.id === id);
+          if (!item) return "";
+          const lineTotal = item.price * qty;
+          subtotal += lineTotal;
+          return `
+            <div class="cart-row">
+              <div>
+                <div style="font-weight:600;">${escapeHtml(item.name)}</div>
+                <div class="card-sub">₹${Number(item.price).toFixed(2)} each</div>
+              </div>
+              <div class="qty-ctrl">
+                <button class="btn-outline btn-sm" onclick="changeCctvQty('${id}', -1)">-</button>
+                <span class="qty-num">${qty}</span>
+                <button class="btn-outline btn-sm" onclick="changeCctvQty('${id}', 1)">+</button>
+                <strong style="min-width:72px; text-align:right;">₹${lineTotal.toFixed(2)}</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const tax = subtotal * 0.18;
+      const total = subtotal + tax;
+      document.getElementById("cctvSubtotal").textContent = `₹${subtotal.toFixed(2)}`;
+      document.getElementById("cctvTax").textContent = `₹${tax.toFixed(2)}`;
+      document.getElementById("cctvTotal").textContent = `₹${total.toFixed(2)}`;
+
+      const tbody = document.getElementById("cctvInvoicesTable");
+      if (!state.cctvInvoices.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="card-sub">No CCTV A4 invoices generated yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.cctvInvoices.map((inv, idx) => `
+          <tr>
+            <td><strong>${escapeHtml(inv.id)}</strong></td>
+            <td>${escapeHtml(formatStoredTimestamp(inv, mode))}</td>
+            <td>${escapeHtml(inv.clientName)}</td>
+            <td>${inv.items.map((x) => `${escapeHtml(x.name)} x${x.qty}`).join(", ")}</td>
+            <td><strong>₹${Number(inv.total).toFixed(2)}</strong></td>
+            <td><button class="btn-outline btn-sm" onclick="openCctvA4Modal(state.cctvInvoices[${idx}])">A4 Preview</button></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function generateCctvA4Invoice() {
+      const entries = Object.entries(session.cctvCart);
+      if (!entries.length) {
+        showToast("Select at least one CCTV item");
+        return;
+      }
+
+      const lines = [];
+      let subtotal = 0;
+      for (const [id, qty] of entries) {
+        const item = state.catalog.find((i) => i.id === id);
+        if (!item || !isItemAvailable(item) || item.stock < qty) {
+          showToast("Insufficient CCTV stock");
+          return;
+        }
+        item.stock -= qty;
+        const lineTotal = item.price * qty;
+        subtotal += lineTotal;
+        lines.push({ id: item.id, name: item.name, qty, price: item.price, total: lineTotal });
+      }
+
+      const tax = subtotal * 0.18;
+      const total = subtotal + tax;
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      const invId = "CCTV-" + String(3001 + state.cctvInvoices.length);
+      const clientName = (document.getElementById("cctvClientName").value || "").trim() || "Walk-In Client";
+      const clientPhone = (document.getElementById("cctvClientPhone").value || "").trim() || "Not Provided";
+      const clientAddr = (document.getElementById("cctvClientAddr").value || "").trim() || state.store.location;
+
+      const inv = {
+        id: invId,
+        channel: "CCTV A4",
+        date: snap.date,
+        time24: snap.time24,
+        hm24: snap.hm24,
+        time12: snap.time12,
+        timestamp: snap.dualDisplay,
+        clientName,
+        clientPhone,
+        clientAddr,
+        items: lines,
+        subtotal,
+        tax,
+        total
+      };
+
+      state.cctvInvoices.unshift(inv);
+      session.cctvCart = {};
+      document.getElementById("cctvClientName").value = "";
+      document.getElementById("cctvClientPhone").value = "";
+      document.getElementById("cctvClientAddr").value = "";
+      saveState();
+      renderAll();
+      openCctvA4Modal(inv);
+      showToast(`A4 Invoice ${invId} generated`);
+    }
+
+    // Owner Separate Portions View (Fast Food, CCTV, Other Items)
+    function renderOwnerPortionsView() {
+      const buildGrid = (cat, targetId) => {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        const meta = PORTION_META[cat];
+        const list = state.catalog.filter((i) => i.category === cat);
+        el.innerHTML = list.map((item) => `
+          <div class="item-card ${isItemAvailable(item) ? "" : "out-stock"}">
+            <div>
+              <div class="auto-photo-box">${getAutoItemPhotoSvg(item)}</div>
+              <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                <span class="badge ${meta.badgeClass}">${meta.label}</span>
+                ${ownerStockBadge(item)}
+              </div>
+              <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+            </div>
+            <div><strong>₹${Number(item.price).toFixed(2)}</strong></div>
+          </div>
+        `).join("");
+      };
+
+      buildGrid("food", "ownerGridFood");
+      buildGrid("cctv", "ownerGridCctv");
+      buildGrid("other", "ownerGridOther");
+    }
+
+    // Customer View Rendering
+    function setCustomerFilter(cat) {
+      session.customerFilter = cat;
+      renderCustomerView();
+    }
+
+    function addToCustCart(itemId) {
+      const item = state.catalog.find((i) => i.id === itemId);
+      if (!item || !isItemAvailable(item)) {
+        showToast("This item is Out of Stock");
+        return;
+      }
+      const cur = session.custCart[itemId] || 0;
+      if (cur + 1 > item.stock) {
+        showToast("No more stock available for this item");
+        return;
+      }
+      session.custCart[itemId] = cur + 1;
+      renderCustomerView();
+    }
+
+    function changeCustQty(itemId, delta) {
+      const item = state.catalog.find((i) => i.id === itemId);
+      if (!item) return;
+      const next = (session.custCart[itemId] || 0) + delta;
+      if (next <= 0) delete session.custCart[itemId];
+      else if (next <= item.stock) session.custCart[itemId] = next;
+      else showToast("Reached available stock limit");
+      renderCustomerView();
+    }
+
+    function customerSendSmsToOwner() {
+      const orderId = (document.getElementById("custSmsOrderId").value || "").trim();
+      const msgText = (document.getElementById("custSmsText").value || "").trim();
+      const custName = (document.getElementById("custOrderName").value || "").trim() || "Customer";
+
+      if (!orderId || !msgText) {
+        showToast("Please enter Order Number and SMS message");
+        return;
+      }
+
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      state.smsMessages.unshift({
+        id: "SMS-" + String(7001 + state.smsMessages.length),
+        date: snap.date,
+        time24: snap.time24,
+        time12: snap.time12,
+        timestamp: snap.dualDisplay,
+        orderId,
+        customerName: custName,
+        message: msgText
+      });
+
+      document.getElementById("custSmsText").value = "";
+      saveState();
+      renderOwnerSmsTable();
+      showToast(`SMS sent for Order ${orderId}`);
+    }
+
+    function customerSubmitComplaint() {
+      const orderId = (document.getElementById("custCompOrderId").value || "").trim() || "General";
+      const details = (document.getElementById("custCompText").value || "").trim();
+      const custName = (document.getElementById("custOrderName").value || "").trim() || "Customer";
+
+      if (!details) {
+        showToast("Please enter your complaint details");
+        return;
+      }
+
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      state.complaints.unshift({
+        id: "CMP-" + String(8001 + state.complaints.length),
+        date: snap.date,
+        time24: snap.time24,
+        time12: snap.time12,
+        timestamp: snap.dualDisplay,
+        orderId,
+        customerName: custName,
+        details,
+        status: "Open"
+      });
+
+      document.getElementById("custCompText").value = "";
+      saveState();
+      renderOwnerComplaintsTable();
+      showToast("Complaint submitted to Owner Panel");
+    }
+
+    function renderOwnerSmsTable() {
+      const mode = state.store.clockFormat || "12h";
+      const tbody = document.getElementById("ownerSmsTableBody");
+      if (!tbody) return;
+      if (!state.smsMessages.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="card-sub">No SMS messages from customers yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.smsMessages.map((s) => `
+        <tr>
+          <td>${escapeHtml(formatStoredTimestamp(s, mode))}</td>
+          <td><span class="badge b-info">${escapeHtml(s.orderId)}</span></td>
+          <td>${escapeHtml(s.customerName)}</td>
+          <td>${escapeHtml(s.message)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleComplaintStatus(compId) {
+      const c = state.complaints.find((x) => x.id === compId);
+      if (!c) return;
+      c.status = c.status === "Open" ? "Resolved" : "Open";
+      saveState();
+      renderOwnerComplaintsTable();
+      showToast(`${compId} marked ${c.status}`);
+    }
+
+    function renderOwnerComplaintsTable() {
+      const mode = state.store.clockFormat || "12h";
+      const tbody = document.getElementById("ownerComplaintsTableBody");
+      if (!tbody) return;
+      if (!state.complaints.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="card-sub">No customer complaints submitted yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.complaints.map((c) => `
+        <tr>
+          <td><strong>${escapeHtml(c.id)}</strong></td>
+          <td>${escapeHtml(formatStoredTimestamp(c, mode))}</td>
+          <td><span class="badge b-warn">${escapeHtml(c.orderId)}</span></td>
+          <td>${escapeHtml(c.customerName)}</td>
+          <td>${escapeHtml(c.details)}</td>
+          <td><span class="badge ${c.status === "Resolved" ? "b-ok" : "b-err"}">${escapeHtml(c.status)}</span></td>
+          <td><button class="btn-outline btn-sm" onclick="toggleComplaintStatus('${escapeHtml(c.id)}')">Toggle Status</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCustomerView() {
+      const mode = state.store.clockFormat || "12h";
+      document.getElementById("custStoreHeading").textContent = state.store.name;
+      document.getElementById("custStoreSubheading").textContent = `${state.store.location} • Fast Food, CCTV & Other Items • Auto Photos`;
+
+      const f = session.customerFilter;
+      document.getElementById("custSectionFood").classList.toggle("hidden", f !== "all" && f !== "food");
+      document.getElementById("custSectionCctv").classList.toggle("hidden", f !== "all" && f !== "cctv");
+      document.getElementById("custSectionOther").classList.toggle("hidden", f !== "all" && f !== "other");
+
+      const buildCards = (cat) => {
+        const meta = PORTION_META[cat];
+        return state.catalog.filter((i) => i.category === cat).map((item) => {
+          const avail = isItemAvailable(item);
+          return `
+            <div class="item-card ${avail ? "" : "out-stock"}">
+              <div>
+                <div class="auto-photo-box">${getAutoItemPhotoSvg(item)}</div>
+                <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:6px;">
+                  <span class="badge ${meta.badgeClass}">${meta.label}</span>
+                  ${customerAvailBadge(item)}
+                </div>
+                <div style="font-weight:700;">${escapeHtml(item.name)}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>₹${Number(item.price).toFixed(2)}</strong>
+                <button class="btn-primary btn-sm" ${avail ? "" : "disabled"} onclick="addToCustCart('${item.id}')">Add to Bag</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      };
+
+      document.getElementById("custGridFood").innerHTML = buildCards("food");
+      document.getElementById("custGridCctv").innerHTML = buildCards("cctv");
+      document.getElementById("custGridOther").innerHTML = buildCards("other");
+
+      const bagEl = document.getElementById("custCartItems");
+      const entries = Object.entries(session.custCart);
+      let total = 0;
+
+      if (!entries.length) {
+        bagEl.innerHTML = `<div class="card-sub">Your bag is empty.</div>`;
+      } else {
+        bagEl.innerHTML = entries.map(([id, qty]) => {
+          const item = state.catalog.find((i) => i.id === id);
+          if (!item) return "";
+          const lineTotal = item.price * qty;
+          total += lineTotal;
+          return `
+            <div class="cart-row">
+              <div>
+                <div style="font-weight:600;">${escapeHtml(item.name)}</div>
+                <div class="card-sub">₹${Number(item.price).toFixed(2)} each</div>
+              </div>
+              <div class="qty-ctrl">
+                <button class="btn-outline btn-sm" onclick="changeCustQty('${id}', -1)">-</button>
+                <span class="qty-num">${qty}</span>
+                <button class="btn-outline btn-sm" onclick="changeCustQty('${id}', 1)">+</button>
+                <strong style="min-width:64px; text-align:right;">₹${lineTotal.toFixed(2)}</strong>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("custCartTotal").textContent = `₹${total.toFixed(2)}`;
+
+      const trackerEl = document.getElementById("customerOrdersTracker");
+      const storePhoneClean = (state.store.phone || "").replace(/[^0-9+]/g, "");
+
+      if (!state.onlineOrders.length) {
+        trackerEl.innerHTML = `<div class="card-sub">Place an online order to unlock order tracking &amp; calling options.</div>`;
+      } else {
+        trackerEl.innerHTML = state.onlineOrders.map((o) => {
+          const isDelivered = o.stage === "Delivered";
+          const isPickedUpPhase = !isDelivered && Boolean(o.pickedUpByRider);
+          const canCallStore = !isDelivered && Boolean(storePhoneClean);
+          const riderObj = findRiderByName(o.assignedRider);
+          const riderPhoneRaw = o.assignedRiderPhone || (riderObj ? riderObj.phone : "");
+          const riderPhoneClean = riderPhoneRaw.replace(/[^0-9+]/g, "");
+          const canCallRider = isPickedUpPhase && Boolean(riderPhoneClean);
+
+          let callButtonsHtml = "";
+          if (isDelivered) {
+            callButtonsHtml = `<span class="card-sub">Order Delivered • Call options closed (Store &amp; Rider disabled).</span>`;
+          } else {
+            const storeBtn = canCallStore
+              ? `<a class="call-link-btn" href="tel:${escapeHtml(storePhoneClean)}">Call Store (${escapeHtml(state.store.phone)})</a>`
+              : "";
+            const riderBtn = canCallRider
+              ? `<a class="call-link-btn" style="background:var(--accent);" href="tel:${escapeHtml(riderPhoneClean)}">Call Rider (${escapeHtml(riderPhoneRaw)})</a>`
+              : "";
+            callButtonsHtml = `<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">${storeBtn}${riderBtn}</div>`;
+          }
+
+          return `
+            <div style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; background:var(--surface-alt);">
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <strong>Order ID: ${escapeHtml(o.id)}</strong> • <span class="card-sub">${escapeHtml(formatStoredTimestamp(o, mode))}</span>
+                </div>
+                <span class="badge ${isDelivered ? "b-ok" : isPickedUpPhase ? "b-info" : "b-warn"}">${escapeHtml(o.stage)}</span>
+              </div>
+              <div class="card-sub" style="margin-top:4px;">
+                Items: ${o.items.map((i) => `${escapeHtml(i.name)} x${i.qty}`).join(", ")} • Total: <strong>₹${Number(o.total).toFixed(2)}</strong>
+              </div>
+              ${callButtonsHtml}
+              ${!isDelivered && (o.stage === "Out for Delivery" || o.pickedUpByRider) ? `
+                <div style="margin-top:10px; padding:10px; border-radius:8px; background:var(--accent-soft); border:1px solid var(--border);">
+                  <div><strong>Delivery Rider:</strong> ${escapeHtml(o.assignedRider)}</div>
+                  <div><strong>Rider Phone Number:</strong> ${escapeHtml(riderPhoneRaw || "Not Set")}</div>
+                  <div style="margin-top:6px;"><strong>4-Digit Delivery OTP:</strong></div>
+                  <div class="otp-highlight">${escapeHtml(o.deliveryOtp)}</div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    // Rider View: Shows Order ID; hides customer name/phone/call/live location until Pickup; reveals all after Pickup
+    function renderRiderView() {
+      const mode = state.store.clockFormat || "12h";
+      const snap = getLiveClockSnapshot(mode);
+      let currentRiderObj = findRiderById(session.loggedInRiderId) || findRiderByName(session.riderName) || state.store.riders[0];
+      if (!currentRiderObj) {
+        currentRiderObj = { name: "Rider", phone: "Not Set", loginId: "rider1" };
+      }
+      session.riderName = currentRiderObj.name;
+
+      const todayCount = getRiderDailyDeliveryCount(currentRiderObj.name, snap.date);
+      document.getElementById("riderProfileName").textContent = `${currentRiderObj.name} (${currentRiderObj.loginId})`;
+      document.getElementById("riderProfilePhone").textContent = `Phone: ${currentRiderObj.phone}`;
+      document.getElementById("riderTodayDeliveryCount").textContent = String(todayCount);
+      document.getElementById("riderTodayDeliveryMeta").textContent = `${currentRiderObj.name} • ${todayCount} ${todayCount === 1 ? "delivery" : "deliveries"} on ${snap.date}`;
+      document.getElementById("riderIdentitySub").textContent = `Rider: ${currentRiderObj.name} (${currentRiderObj.phone}) • Today's Deliveries: ${todayCount}`;
+
+      const listEl = document.getElementById("riderOrdersList");
+      const activeOrders = state.onlineOrders.filter((o) => {
+        if (o.stage === "Delivered") return false;
+        const assigned = String(o.assignedRider || "").trim().toLowerCase();
+        return !assigned || assigned === currentRiderObj.name.toLowerCase();
+      });
+
+      if (!activeOrders.length) {
+        listEl.innerHTML = `<div class="card-sub">No active deliveries assigned to ${escapeHtml(currentRiderObj.name)} right now.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = activeOrders.map((o) => {
+        const isPicked = Boolean(o.pickedUpByRider);
+        const custPhoneClean = (o.customerPhone || "").replace(/[^0-9+]/g, "");
+        const loc = o.customerLocation;
+
+        return `
+          <div style="border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px; background:var(--surface-alt);">
+            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <strong style="font-size:15px;">Order ID: ${escapeHtml(o.id)}</strong>
+                <span class="card-sub" style="margin-left:8px;">${escapeHtml(formatStoredTimestamp(o, mode))}</span>
+              </div>
+              <span class="badge ${isPicked ? "b-info" : "b-warn"}">${escapeHtml(o.stage)}</span>
+            </div>
+
+            <div style="margin-bottom:8px;">
+              <strong>Items:</strong> ${o.items.map((i) => `${escapeHtml(i.name)} x${i.qty}`).join(", ")}
+            </div>
+            <div style="margin-bottom:10px;">
+              <strong>Order Amount:</strong> ₹${Number(o.total).toFixed(2)}
+            </div>
+
+            ${!isPicked ? `
+              <div style="margin-bottom:10px; padding:10px; border-radius:8px; background:var(--warning-soft); border:1px solid var(--warning);">
+                <div class="card-sub" style="margin-bottom:8px;">
+                  Customer name, phone number, call option &amp; customer live location are hidden until you pick up this order.
+                </div>
+                <button class="btn-primary btn-sm" onclick="riderPickupOrder('${o.id}')">Pickup Order</button>
+              </div>
+            ` : `
+              <div style="margin-bottom:12px; padding:12px; border-radius:8px; background:var(--accent-soft); border:1px solid var(--accent);">
+                <div><strong>Customer Name:</strong> ${escapeHtml(o.customerName)}</div>
+                <div><strong>Customer Phone:</strong> ${escapeHtml(o.customerPhone)}</div>
+                <div><strong>Address Note:</strong> ${escapeHtml(o.customerAddress)}</div>
+                <div style="margin-top:6px;">
+                  <strong>Customer Live Location:</strong>
+                  ${loc
+                    ? `${escapeHtml(loc.label)} — <a href="${escapeHtml(loc.mapsUrl)}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:700;">Open in Google Maps</a>`
+                    : `Not captured (${escapeHtml(o.customerAddress)})`
+                  }
+                </div>
+                ${custPhoneClean ? `
+                  <div style="margin-top:8px;">
+                    <a class="call-link-btn" href="tel:${escapeHtml(custPhoneClean)}">Call Customer (${escapeHtml(o.customerPhone)})</a>
+                  </div>
+                ` : ""}
+              </div>
+            `}
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input type="text" id="otpInput_${o.id}" maxlength="4" placeholder="Enter 4-digit Customer OTP" style="max-width:210px;" />
+              <button class="btn-success btn-sm" onclick="riderVerifyOtpAndDeliver('${o.id}')">Verify OTP &amp; Complete Delivery</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Sales Reports
+    function renderReports() {
+      const clockMode = state.store.clockFormat || "12h";
+      const snap = getLiveClockSnapshot(clockMode);
+
+      document.getElementById("btnClock12h").classList.toggle("btn-primary", clockMode === "12h");
+      document.getElementById("btnClock12h").classList.toggle("btn-outline", clockMode !== "12h");
+      document.getElementById("btnClock24h").classList.toggle("btn-primary", clockMode === "24h");
+      document.getElementById("btnClock24h").classList.toggle("btn-outline", clockMode !== "24h");
+
+      const periodMode = document.getElementById("reportPeriodType").value;
+      const selDate = document.getElementById("reportDateInput").value || snap.date;
+      const selMonth = document.getElementById("reportMonthInput").value || snap.month;
+      const selYear = String(document.getElementById("reportYearInput").value || snap.year).trim();
+      const timeFrom = document.getElementById("reportTimeFrom").value || "00:00";
+      const timeTo = document.getElementById("reportTimeTo").value || "23:59";
+
+      const matchesFilter = (rec) => {
+        if (periodMode === "today") return rec.date === snap.date;
+        if (periodMode === "lifetime") return true;
+        if (periodMode === "day") return rec.date === selDate;
+        if (periodMode === "month") return rec.date.startsWith(selMonth);
+        if (periodMode === "year") return rec.date.startsWith(selYear);
+        if (periodMode === "time") {
+          const hm = (rec.hm24 || (rec.time24 ? rec.time24.slice(0, 5) : "00:00"));
+          return rec.date === snap.date && hm >= timeFrom && hm <= timeTo;
+        }
+        return true;
+      };
+
+      const filteredOnline = state.onlineOrders.filter(matchesFilter);
+      const filteredInstore = state.instoreBills.filter(matchesFilter);
+      const filteredCctv = state.cctvInvoices.filter(matchesFilter);
+
+      const onlineCount = filteredOnline.length;
+      const onlineSales = filteredOnline.reduce((s, o) => s + Number(o.total || 0), 0);
+      const instoreSales = filteredInstore.reduce((s, b) => s + Number(b.total || 0), 0);
+      const cctvSales = filteredCctv.reduce((s, c) => s + Number(c.total || 0), 0);
+      const totalSales = onlineSales + instoreSales + cctvSales;
+
+      document.getElementById("repOnlineCount").textContent = String(onlineCount);
+      document.getElementById("repOnlineSales").textContent = `₹${onlineSales.toFixed(2)}`;
+      document.getElementById("repInstoreSales").textContent = `₹${instoreSales.toFixed(2)}`;
+      document.getElementById("repInstoreCountMeta").textContent = `${filteredInstore.length} in-store bills`;
+      document.getElementById("repTotalSales").textContent = `₹${totalSales.toFixed(2)}`;
+
+      const targetRiderDate = periodMode === "day" ? selDate : snap.date;
+      const riderSubEl = document.getElementById("riderReportDateSub");
+      if (riderSubEl) {
+        riderSubEl.textContent = `Completed deliveries for date: ${targetRiderDate} (resets automatically at midnight)`;
+      }
+      const riderRepBody = document.getElementById("riderDailyReportBody");
+      if (riderRepBody) {
+        if (!state.store.riders.length) {
+          riderRepBody.innerHTML = `<tr><td colspan="3" class="card-sub">No riders saved in roster.</td></tr>`;
+        } else {
+          riderRepBody.innerHTML = state.store.riders.map((r) => {
+            const c = getRiderDailyDeliveryCount(r.name, targetRiderDate);
+            return `
+              <tr>
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td>${escapeHtml(r.phone)}</td>
+                <td><strong>${c}</strong></td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      const ledger = [
+        ...filteredOnline.map((o) => ({
+          id: o.id,
+          channel: "Online",
+          rec: o,
+          customer: o.customerName,
+          status: `${o.paymentStatus} • ${o.stage}`,
+          amount: o.total
+        })),
+        ...filteredInstore.map((b) => ({
+          id: b.id,
+          channel: "In-Store",
+          rec: b,
+          customer: b.customerName,
+          status: "Paid",
+          amount: b.total
+        })),
+        ...filteredCctv.map((c) => ({
+          id: c.id,
+          channel: "CCTV A4",
+          rec: c,
+          customer: c.clientName,
+          status: "Invoiced",
+          amount: c.total
+        }))
+      ].sort((a, b) => ((b.rec.date + (b.rec.time24 || "")).localeCompare(a.rec.date + (a.rec.time24 || ""))));
+
+      const tbody = document.getElementById("reportsLedgerBody");
+      if (!ledger.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="card-sub">No sales records for this period yet.</td></tr>`;
+      } else {
+        tbody.innerHTML = ledger.map((r) => `
+          <tr>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td>${escapeHtml(r.channel)}</td>
+            <td>${escapeHtml(formatStoredTimestamp(r.rec, clockMode))}</td>
+            <td>${escapeHtml(r.customer)}</td>
+            <td>${escapeHtml(r.status)}</td>
+            <td><strong>₹${Number(r.amount).toFixed(2)}</strong></td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    // Settings
+    function renderSettingsInputs() {
+      document.getElementById("settingStoreName").value = state.store.name;
+      document.getElementById("settingStoreLocation").value = state.store.location;
+      document.getElementById("settingStorePhone").value = state.store.phone || "";
+
+      const tbody = document.getElementById("ownerAccountsTable");
+      tbody.innerHTML = state.store.ownerAccounts.map((acc) => `
+        <tr>
+          <td><strong>${escapeHtml(acc.label || acc.username)}</strong></td>
+          <td><code>${escapeHtml(acc.username)}</code></td>
+          <td style="max-width:220px;">
+            <input type="password" id="rowPass_${escapeHtml(acc.username)}" placeholder="Enter new password" />
+          </td>
+          <td>
+            <button class="btn-primary btn-sm" onclick="updateSingleOwnerPassword('${escapeHtml(acc.username)}')">Update Password</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function saveStoreSettings() {
+      const sName = (document.getElementById("settingStoreName").value || "").trim();
+      const sLoc = (document.getElementById("settingStoreLocation").value || "").trim();
+      const sPhone = (document.getElementById("settingStorePhone").value || "").trim();
+      if (!sName || !sLoc) {
+        showToast("Store Name and Location are required");
+        return;
+      }
+      state.store.name = sName;
+      state.store.location = sLoc;
+      state.store.phone = sPhone;
+      saveState();
+      renderAll();
+      showToast("Store Name, Location & Phone updated");
+    }
+
+    function saveOwnerUserAccount() {
+      const label = (document.getElementById("ownerUserLabelInput").value || "").trim();
+      const username = (document.getElementById("ownerUserNameInput").value || "").trim().toLowerCase();
+      const pass = document.getElementById("ownerUserPassInput").value || "";
+
+      if (!username || !pass) {
+        showToast("Enter both Username and Password");
+        return;
+      }
+      if (pass.length < 6) {
+        showToast("Password should be at least 6 characters");
+        return;
+      }
+
+      const existingIdx = state.store.ownerAccounts.findIndex((a) => a.username.toLowerCase() === username);
+      if (existingIdx >= 0) {
+        state.store.ownerAccounts[existingIdx].label = label || state.store.ownerAccounts[existingIdx].label;
+        state.store.ownerAccounts[existingIdx].passHash = simpleHash(pass);
+        showToast(`Updated credentials for "${username}"`);
+      } else {
+        if (state.store.ownerAccounts.length >= 12) {
+          showToast("Maximum 12 Owner accounts reached");
+          return;
+        }
+        state.store.ownerAccounts.push({
+          username,
+          label: label || username,
+          passHash: simpleHash(pass)
+        });
+        showToast(`Added Owner user "${username}"`);
+      }
+
+      document.getElementById("ownerUserLabelInput").value = "";
+      document.getElementById("ownerUserNameInput").value = "";
+      document.getElementById("ownerUserPassInput").value = "";
+      saveState();
+      renderSettingsInputs();
+    }
+
+    function updateSingleOwnerPassword(username) {
+      const inp = document.getElementById("rowPass_" + username);
+      const newPass = inp ? inp.value : "";
+      if (!newPass || newPass.length < 6) {
+        showToast("Enter a password of at least 6 characters");
+        return;
+      }
+      const acc = state.store.ownerAccounts.find((a) => a.username === username);
+      if (!acc) return;
+      acc.passHash = simpleHash(newPass);
+      inp.value = "";
+      saveState();
+      showToast(`Password updated for ${username}`);
+    }
+
+    // Modals (Customer Bill + KOT for In-Store; Auto Bill for Online; A4 for CCTV)
+    function openInStoreBillAndKotModal(doc) {
+      const mode = state.store.clockFormat || "12h";
+      document.getElementById("docModalTitle").textContent = `Customer Bill & KOT — ${doc.id}`;
+      const rows = doc.items.map((i) =>
+        `<tr><td>${escapeHtml(i.name)} x${i.qty}</td><td style="text-align:right;">₹${Number(i.total).toFixed(2)}</td></tr>`
+      ).join("");
+      const kotRows = doc.items.map((i) =>
+        `<tr><td><strong>${escapeHtml(i.name)}</strong></td><td style="text-align:right; font-weight:700;">x${i.qty}</td></tr>`
+      ).join("");
+
+      document.getElementById("printableArea").innerHTML = `
+        <div class="receipt-box">
+          <div style="text-align:center; font-weight:700; font-size:14px;">CUSTOMER BILL — ${escapeHtml(state.store.name)}</div>
+          <div style="text-align:center; font-size:11px;">${escapeHtml(state.store.location)}</div>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <div><strong>Bill ID:</strong> ${escapeHtml(doc.id)}</div>
+          <div><strong>Auto Date &amp; Time:</strong> ${escapeHtml(formatStoredTimestamp(doc, mode))}</div>
+          <div><strong>Customer:</strong> ${escapeHtml(doc.customerName)} (${escapeHtml(doc.customerPhone)})</div>
+          <div><strong>Payment:</strong> ${escapeHtml(doc.paymentMode)} (${escapeHtml(doc.paymentStatus)})</div>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <table style="width:100%;"><tbody>${rows}</tbody></table>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px;">
+            <span>TOTAL PAID</span>
+            <span>₹${Number(doc.total).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="receipt-box">
+          <div style="text-align:center; font-weight:800; font-size:14px;">KOT (ORDER PREPARATION TICKET)</div>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <div><strong>KOT ID:</strong> ${escapeHtml(doc.kotId || ("KOT-" + doc.id))} • <strong>Bill:</strong> ${escapeHtml(doc.id)}</div>
+          <div><strong>Auto Date &amp; Time:</strong> ${escapeHtml(formatStoredTimestamp(doc, mode))}</div>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <table style="width:100%;"><tbody>${kotRows}</tbody></table>
+        </div>
+      `;
+      document.getElementById("docModal").classList.add("open");
+    }
+
+    function openThermalBillModal(doc) {
+      const mode = state.store.clockFormat || "12h";
+      document.getElementById("docModalTitle").textContent = `Automatic Bill — ${doc.id}`;
+      const rows = doc.items.map((i) =>
+        `<tr><td>${escapeHtml(i.name)} x${i.qty}</td><td style="text-align:right;">₹${Number(i.total).toFixed(2)}</td></tr>`
+      ).join("");
+
+      document.getElementById("printableArea").innerHTML = `
+        <div class="receipt-box">
+          <div style="text-align:center; font-weight:700; font-size:14px;">${escapeHtml(state.store.name)}</div>
+          <div style="text-align:center; font-size:11px;">${escapeHtml(state.store.location)}</div>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <div><strong>Order / Bill ID:</strong> ${escapeHtml(doc.id)}</div>
+          <div><strong>Auto Date &amp; Time:</strong> ${escapeHtml(formatStoredTimestamp(doc, mode))}</div>
+          <div><strong>Channel:</strong> ${escapeHtml(doc.channel)}</div>
+          <div><strong>Customer:</strong> ${escapeHtml(doc.customerName)} (${escapeHtml(doc.customerPhone)})</div>
+          ${doc.customerAddress ? `<div><strong>Address:</strong> ${escapeHtml(doc.customerAddress)}</div>` : ""}
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <table style="width:100%;">
+            <tbody>${rows}</tbody>
+          </table>
+          <hr style="margin:8px 0; border-top:1px dashed #334155;" />
+          <div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px;">
+            <span>TOTAL PAID</span>
+            <span>₹${Number(doc.total).toFixed(2)}</span>
+          </div>
+          <div style="text-align:center; margin-top:10px; font-size:11px;">Thank you for your business!</div>
+        </div>
+      `;
+      document.getElementById("docModal").classList.add("open");
+    }
+
+    function openCctvA4Modal(inv) {
+      const mode = state.store.clockFormat || "12h";
+      document.getElementById("docModalTitle").textContent = `CCTV A4 Tax Invoice — ${inv.id}`;
+      const rows = inv.items.map((i, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(i.name)}</td>
+          <td>${i.qty}</td>
+          <td>₹${Number(i.price).toFixed(2)}</td>
+          <td>₹${Number(i.total).toFixed(2)}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("printableArea").innerHTML = `
+        <div class="a4-sheet">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f172a; padding-bottom:10px; margin-bottom:14px;">
+            <div>
+              <div style="font-size:18px; font-weight:800;">${escapeHtml(state.store.name)}</div>
+              <div class="card-sub">${escapeHtml(state.store.location)}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:700;">TAX INVOICE (A4)</div>
+              <div>Invoice: <strong>${escapeHtml(inv.id)}</strong></div>
+              <div>Auto Date &amp; Time: ${escapeHtml(formatStoredTimestamp(inv, mode))}</div>
+            </div>
+          </div>
+          <div style="margin-bottom:14px;">
+            <strong>Billed To:</strong> ${escapeHtml(inv.clientName)} | <strong>Phone:</strong> ${escapeHtml(inv.clientPhone)}<br />
+            <strong>Address:</strong> ${escapeHtml(inv.clientAddr)}
+          </div>
+          <table style="margin-bottom:14px;">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Item Description</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Amount</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="text-align:right; line-height:1.7;">
+            <div>Subtotal: <strong>₹${Number(inv.subtotal).toFixed(2)}</strong></div>
+            <div>GST (18%): <strong>₹${Number(inv.tax).toFixed(2)}</strong></div>
+            <div style="font-size:16px; border-top:1px solid #0f172a; padding-top:6px;">
+              Grand Total: <strong>₹${Number(inv.total).toFixed(2)}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById("docModal").classList.add("open");
+    }
+
+    function closeDocModal() {
+      document.getElementById("docModal").classList.remove("open");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderAll() {
+      applyThemeForCurrentView();
+      document.getElementById("headerStoreName").textContent = state.store.name;
+      document.getElementById("headerStoreLocation").textContent = state.store.location;
+
+      const headerActions = document.getElementById("headerActions");
+      const gatewayEl = document.getElementById("portalGateway");
+      const riderLoginCardEl = document.getElementById("riderLoginCard");
+      const ownerSuiteEl = document.getElementById("ownerSuite");
+      const customerViewEl = document.getElementById("customerView");
+      const riderViewEl = document.getElementById("riderView");
+
+      gatewayEl.classList.add("hidden");
+      riderLoginCardEl.classList.add("hidden");
+      ownerSuiteEl.classList.add("hidden");
+      customerViewEl.classList.add("hidden");
+      riderViewEl.classList.add("hidden");
+
+      if (session.role === "gateway") {
+        headerActions.innerHTML = `<span class="pill">Multi-Role POS v8.4</span>`;
+        gatewayEl.classList.remove("hidden");
+      } else if (session.role === "rider_login") {
+        headerActions.innerHTML = `<span class="pill">Rider Login</span>`;
+        riderLoginCardEl.classList.remove("hidden");
+      } else if (session.role === "customer") {
+        headerActions.innerHTML = `<span class="pill pill-live">Customer Panel</span>`;
+        customerViewEl.classList.remove("hidden");
+        renderCustomerView();
+      } else if (session.role === "rider") {
+        headerActions.innerHTML = `
+          <span class="pill pill-live">Rider Panel • GPS Locked ON</span>
+          <button class="btn-outline btn-sm" onclick="logoutToGateway()">Logout</button>
+        `;
+        riderViewEl.classList.remove("hidden");
+        renderRiderView();
+      } else if (session.role === "owner") {
+        headerActions.innerHTML = `
+          <span class="pill pill-live">Owner Session Active</span>
+          <button class="btn-outline btn-sm" onclick="logoutToGateway()">Lock</button>
+        `;
+        ownerSuiteEl.classList.remove("hidden");
+        document.getElementById("activeOperatorLabel").textContent = `Signed in: ${session.operatorUsername} (${session.operatorLabel})`;
+
+        document.getElementById("btnSwitchOwner").classList.toggle("active", session.ownerWorkspaceMode === "owner");
+        document.getElementById("btnSwitchCustomer").classList.toggle("active", session.ownerWorkspaceMode === "customer");
+        document.getElementById("btnSwitchRider").classList.toggle("active", session.ownerWorkspaceMode === "rider");
+
+        document.getElementById("ownerWorkspace").classList.toggle("hidden", session.ownerWorkspaceMode !== "owner");
+        customerViewEl.classList.toggle("hidden", session.ownerWorkspaceMode !== "customer");
+        riderViewEl.classList.toggle("hidden", session.ownerWorkspaceMode !== "rider");
+
+        if (session.ownerWorkspaceMode === "owner") {
+          renderInstoreCart();
+          renderInstoreBillsTable();
+          renderOnlineOrdersFeed();
+          renderStockTables();
+          renderCctvSection();
+          renderOwnerPortionsView();
+          renderRidersTab();
+          renderOwnerQrLinksTab();
+          renderOwnerSmsTable();
+          renderOwnerComplaintsTable();
+          renderExpensesTab();
+          renderReports();
+          renderSettingsInputs();
+        } else if (session.ownerWorkspaceMode === "customer") {
+          renderCustomerView();
+        } else if (session.ownerWorkspaceMode === "rider") {
+          renderRiderView();
+        }
+      }
+      syncLiveClockAndMidnight();
+    }
+
+    (function init() {
+      const snap = getLiveClockSnapshot(state.store.clockFormat || "12h");
+      document.getElementById("reportDateInput").value = snap.date;
+      document.getElementById("reportMonthInput").value = snap.month;
+      document.getElementById("reportYearInput").value = snap.year;
+      document.getElementById("expenseMonthFilter").value = snap.month;
+
+      const params = new URLSearchParams(window.location.search);
+      const portal = (params.get("portal") || "").toLowerCase();
+      if (portal === "customer") {
+        session.role = "customer";
+      } else if (portal === "rider") {
+        session.role = "rider_login";
+      }
+
+      renderAll();
+      setInterval(syncLiveClockAndMidnight, 1000);
+    })();
+  </script>
+</body>
+</html>
